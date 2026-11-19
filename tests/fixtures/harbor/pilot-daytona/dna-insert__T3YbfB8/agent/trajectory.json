@@ -1,0 +1,133 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "dna-insert__T3YbfB8__agent",
+  "agent": {
+    "name": "terminus-2",
+    "version": "2.0.0",
+    "model_name": "anthropic/claude-sonnet-5-5",
+    "extra": {
+      "parser": "json",
+      "llm_kwargs": {
+        "extra_headers": {
+          "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-11-12T08:17:55.912571+00:00",
+      "source": "user",
+      "message": "<message removed: 4099 chars>"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-11-12T08:17:58.758158+00:00",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "<message removed: 258 chars>",
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 176 chars> Previous response had parsing errors"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1399,
+        "completion_tokens": 165,
+        "cost_usd": 0.005145500000000001
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-11-12T08:18:02.421891+00:00",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "<message removed: 170 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 52 chars>",
+            "duration": 0.5
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1_1",
+            "content": "<observation removed: 7603 chars>"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1584,
+        "completion_tokens": 148,
+        "cached_tokens": 1395,
+        "cost_usd": 0.00209
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-11-12T08:18:06.956721+00:00",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "<message removed: 508 chars>",
+      "reasoning_content": "<reasoning_content removed: 168 chars>",
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 176 chars> Previous response had parsing errors"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6661,
+        "completion_tokens": 351,
+        "cached_tokens": 1580,
+        "cost_usd": 0.0163685
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-11-12T08:18:13.115730+00:00",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "<message removed: 364 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 347 chars>",
+            "duration": 1.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3_1",
+            "content": "<observation removed: 555 chars>"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7000,
+        "completion_tokens": 402,
+        "cached_tokens": 6657,
+        "cost_usd": 0.0055412
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 102951,
+    "total_completion_tokens": 7206,
+    "total_cached_tokens": 90450,
+    "total_cost_usd": 0.1123315
+  }
+}

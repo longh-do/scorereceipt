@@ -1,0 +1,1304 @@
+# Benchmark registry: dataset name in Harbor's registry, pinned digest, and the task table (limits, resources).
+# `ref: null` means not pinned yet; pin it before a run that a paper reports.
+version: 1
+benchmarks:
+  terminal-bench@2.1:
+    benchmark: terminal-bench
+    version: '2.1'
+    dataset: terminal-bench/terminal-bench-2-1
+    ref: sha256:7d7bdc1cbedad549fc1140404bd4dc45e5fd0ea7c4186773687d177ad3a0699a
+    n_tasks: 89
+    licence: null
+    canary: null
+    network: internet allowed in every task
+    notes: Fixed release of Terminal-Bench 2 (arXiv 2611.08417). Digest is what 'latest' resolved to on 2026-11-12.
+    tasks:
+    - name: terminal-bench/adaptive-rejection-sampler
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/adaptive-rejection-sampler:20251031
+    - name: terminal-bench/bn-fit-modify
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/bn-fit-modify:20251031
+      defects: &id001
+      - kind: environment_dependent
+        summary: Daytona sandboxes get 'Connection reset by peer' from cloud.r-project.org, so the reference solution's CRAN
+          install fails there; it passes on E2B and Blaxel
+        since: '2026-11-12'
+        evidence: 'Reference solution: 0 on Daytona, 1 on E2B and Blaxel (2026-11-12).'
+        sandboxes:
+        - daytona
+    - name: terminal-bench/break-filter-js-from-html
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/break-filter-js-from-html:20251031
+    - name: terminal-bench/build-cython-ext
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-cython-ext:20251031
+      defects:
+      - kind: solution_broken
+        summary: the reference solution fails on every sandbox tried (E2B, Daytona, Blaxel); the cause is a dependency that
+          changed hands
+        since: '2026-11-12'
+        evidence: Reference solution failed on E2B, Daytona and Blaxel (2026-11-12).
+    - name: terminal-bench/build-pmars
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-pmars:20251031
+    - name: terminal-bench/build-pov-ray
+      agent_timeout_sec: 12000.0
+      verifier_timeout_sec: 12000.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-pov-ray:20251031
+    - name: terminal-bench/caffe-cifar-10
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 1200.0
+      cpus: 4
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/caffe-cifar-10:20260403
+    - name: terminal-bench/cancel-async-tasks
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/cancel-async-tasks:20251031
+    - name: terminal-bench/chess-best-move
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/chess-best-move:20251031
+    - name: terminal-bench/circuit-fibsqrt
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/circuit-fibsqrt:20251031
+    - name: terminal-bench/cobol-modernization
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/cobol-modernization:20251031
+    - name: terminal-bench/code-from-image
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/code-from-image:20251031
+    - name: terminal-bench/compile-compcert
+      agent_timeout_sec: 2400.0
+      verifier_timeout_sec: 2400.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/compile-compcert:20260403
+    - name: terminal-bench/configure-git-webserver
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/configure-git-webserver:20251031
+    - name: terminal-bench/constraints-scheduling
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/constraints-scheduling:20251031
+    - name: terminal-bench/count-dataset-tokens
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/count-dataset-tokens:20251031
+    - name: terminal-bench/crack-7z-hash
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/crack-7z-hash:20251031
+    - name: terminal-bench/custom-memory-heap-crash
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/custom-memory-heap-crash:20251031
+    - name: terminal-bench/db-wal-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/db-wal-recovery:20251031
+    - name: terminal-bench/distribution-search
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/distribution-search:20251031
+    - name: terminal-bench/dna-assembly
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/dna-assembly:20251031
+    - name: terminal-bench/dna-insert
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/dna-insert:20251031
+    - name: terminal-bench/extract-elf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/extract-elf:20251031
+    - name: terminal-bench/extract-moves-from-video
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/extract-moves-from-video:20260403
+    - name: terminal-bench/feal-differential-cryptanalysis
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/feal-differential-cryptanalysis:20251031
+    - name: terminal-bench/feal-linear-cryptanalysis
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/feal-linear-cryptanalysis:20251031
+    - name: terminal-bench/filter-js-from-html
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/filter-js-from-html:20251031
+    - name: terminal-bench/financial-document-processor
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/financial-document-processor:20251031
+    - name: terminal-bench/fix-code-vulnerability
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-code-vulnerability:20251031
+    - name: terminal-bench/fix-git
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-git:20260403
+    - name: terminal-bench/fix-ocaml-gc
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-ocaml-gc:20251031
+    - name: terminal-bench/gcode-to-text
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/gcode-to-text:20251031
+    - name: terminal-bench/git-leak-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/git-leak-recovery:20251031
+    - name: terminal-bench/git-multibranch
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/git-multibranch:20251031
+    - name: terminal-bench/gpt2-codegolf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/gpt2-codegolf:20251031
+    - name: terminal-bench/headless-terminal
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/headless-terminal:20251031
+    - name: terminal-bench/hf-model-inference
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/hf-model-inference:20260430
+    - name: terminal-bench/install-windows-3.11
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/install-windows-3.11:20251031
+    - name: terminal-bench/kv-store-grpc
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/kv-store-grpc:20251031
+    - name: terminal-bench/large-scale-text-editing
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/large-scale-text-editing:20251031
+    - name: terminal-bench/largest-eigenval
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/largest-eigenval:20251031
+    - name: terminal-bench/llm-inference-batching-scheduler
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/llm-inference-batching-scheduler:20251031
+    - name: terminal-bench/log-summary-date-ranges
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/log-summary-date-ranges:20251031
+    - name: terminal-bench/mailman
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/mailman:20251031
+    - name: terminal-bench/make-doom-for-mips
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/make-doom-for-mips:20251031
+    - name: terminal-bench/make-mips-interpreter
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/make-mips-interpreter:20251031
+    - name: terminal-bench/mcmc-sampling-stan
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 4
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/mcmc-sampling-stan:20251031
+    - name: terminal-bench/merge-diff-arc-agi-task
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/merge-diff-arc-agi-task:20251031
+    - name: terminal-bench/model-extraction-relu-logits
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/model-extraction-relu-logits:20251031
+    - name: terminal-bench/modernize-scientific-stack
+      agent_timeout_sec: 600.0
+      verifier_timeout_sec: 600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/modernize-scientific-stack:20251031
+    - name: terminal-bench/mteb-leaderboard
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/mteb-leaderboard:20260430
+    - name: terminal-bench/mteb-retrieve
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/mteb-retrieve:20260430
+    - name: terminal-bench/multi-source-data-merger
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/multi-source-data-merger:20251031
+    - name: terminal-bench/nginx-request-logging
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/nginx-request-logging:20251031
+    - name: terminal-bench/openssl-selfsigned-cert
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/openssl-selfsigned-cert:20251031
+    - name: terminal-bench/overfull-hbox
+      agent_timeout_sec: 750.0
+      verifier_timeout_sec: 360.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/overfull-hbox:20260403
+    - name: terminal-bench/password-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/password-recovery:20251031
+    - name: terminal-bench/path-tracing
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/path-tracing:20251031
+    - name: terminal-bench/path-tracing-reverse
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/path-tracing-reverse:20251031
+    - name: terminal-bench/polyglot-c-py
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/polyglot-c-py:20251031
+    - name: terminal-bench/polyglot-rust-c
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/polyglot-rust-c:20251031
+    - name: terminal-bench/portfolio-optimization
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/portfolio-optimization:20251031
+    - name: terminal-bench/protein-assembly
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/protein-assembly:20260403
+    - name: terminal-bench/prove-plus-comm
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/prove-plus-comm:20251031
+    - name: terminal-bench/pypi-server
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pypi-server:20251031
+    - name: terminal-bench/pytorch-model-cli
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pytorch-model-cli:20251031
+    - name: terminal-bench/pytorch-model-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pytorch-model-recovery:20260430
+    - name: terminal-bench/qemu-alpine-ssh
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/qemu-alpine-ssh:20251031
+      defects: &id002
+      - kind: verifier_broken
+        summary: the verifier cannot install curl and sshpass (Debian bullseye security packages return 404), so every trial
+          scores 0
+        since: '2026-11-12'
+        evidence: tests/test.sh runs apt-get install in a Debian bullseye image whose security packages return HTTP 404 (seen
+          2026-11-12 on Daytona and Blaxel).
+        excluded_from_score: true
+    - name: terminal-bench/qemu-startup
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/qemu-startup:20251031
+      defects: &id003
+      - kind: verifier_broken
+        summary: the verifier cannot install curl (Debian bullseye security packages return 404), so every trial scores 0
+        since: '2026-11-12'
+        evidence: tests/test.sh runs apt-get install in a Debian bullseye image whose security packages return HTTP 404 (seen
+          2026-11-12 on Daytona and Blaxel).
+        excluded_from_score: true
+    - name: terminal-bench/query-optimize
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/query-optimize:20251031
+    - name: terminal-bench/raman-fitting
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/raman-fitting:20251031
+    - name: terminal-bench/regex-chess
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/regex-chess:20251031
+    - name: terminal-bench/regex-log
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/regex-log:20251031
+    - name: terminal-bench/reshard-c4-data
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/reshard-c4-data:20251031
+    - name: terminal-bench/rstan-to-pystan
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 4
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/rstan-to-pystan:20251031
+    - name: terminal-bench/sam-cell-seg
+      agent_timeout_sec: 7200.0
+      verifier_timeout_sec: 7200.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/sam-cell-seg:20251031
+    - name: terminal-bench/sanitize-git-repo
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sanitize-git-repo:20251031
+    - name: terminal-bench/schemelike-metacircular-eval
+      agent_timeout_sec: 2400.0
+      verifier_timeout_sec: 2400.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/schemelike-metacircular-eval:20251031
+    - name: terminal-bench/sparql-university
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sparql-university:20251031
+    - name: terminal-bench/sqlite-db-truncate
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sqlite-db-truncate:20251031
+    - name: terminal-bench/sqlite-with-gcov
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sqlite-with-gcov:20251031
+    - name: terminal-bench/torch-pipeline-parallelism
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/torch-pipeline-parallelism:20251031
+    - name: terminal-bench/torch-tensor-parallelism
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/torch-tensor-parallelism:20251031
+    - name: terminal-bench/train-fasttext
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/train-fasttext:20251031
+    - name: terminal-bench/tune-mjcf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/tune-mjcf:20251031
+    - name: terminal-bench/video-processing
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/video-processing:20251031
+    - name: terminal-bench/vulnerable-secret
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/vulnerable-secret:20251031
+    - name: terminal-bench/winning-avg-corewars
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/winning-avg-corewars:20251031
+    - name: terminal-bench/write-compressor
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/write-compressor:20251031
+  terminal-bench@2.0:
+    benchmark: terminal-bench
+    version: '2.0'
+    dataset: terminal-bench/terminal-bench-2
+    ref: null
+    n_tasks: 89
+    licence: null
+    canary: null
+    network: internet allowed in every task
+    notes: Public since 2025-11-07. Same 89 tasks as 2.1 (install-windows-3-11 was renamed install-windows-3.11).
+    tasks:
+    - name: terminal-bench/adaptive-rejection-sampler
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/adaptive-rejection-sampler:20251031
+    - name: terminal-bench/bn-fit-modify
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/bn-fit-modify:20251031
+      defects: *id001
+    - name: terminal-bench/break-filter-js-from-html
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/break-filter-js-from-html:20251031
+    - name: terminal-bench/build-cython-ext
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-cython-ext:20251031
+    - name: terminal-bench/build-pmars
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-pmars:20251031
+    - name: terminal-bench/build-pov-ray
+      agent_timeout_sec: 12000.0
+      verifier_timeout_sec: 12000.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/build-pov-ray:20251031
+    - name: terminal-bench/caffe-cifar-10
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/caffe-cifar-10:20251031
+    - name: terminal-bench/cancel-async-tasks
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/cancel-async-tasks:20251031
+    - name: terminal-bench/chess-best-move
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/chess-best-move:20251031
+    - name: terminal-bench/circuit-fibsqrt
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/circuit-fibsqrt:20251031
+    - name: terminal-bench/cobol-modernization
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/cobol-modernization:20251031
+    - name: terminal-bench/code-from-image
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/code-from-image:20251031
+    - name: terminal-bench/compile-compcert
+      agent_timeout_sec: 2400.0
+      verifier_timeout_sec: 2400.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/compile-compcert:20251031
+    - name: terminal-bench/configure-git-webserver
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/configure-git-webserver:20251031
+    - name: terminal-bench/constraints-scheduling
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/constraints-scheduling:20251031
+    - name: terminal-bench/count-dataset-tokens
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/count-dataset-tokens:20251031
+    - name: terminal-bench/crack-7z-hash
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/crack-7z-hash:20251031
+    - name: terminal-bench/custom-memory-heap-crash
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/custom-memory-heap-crash:20251031
+    - name: terminal-bench/db-wal-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/db-wal-recovery:20251031
+    - name: terminal-bench/distribution-search
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/distribution-search:20251031
+    - name: terminal-bench/dna-assembly
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/dna-assembly:20251031
+    - name: terminal-bench/dna-insert
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/dna-insert:20251031
+    - name: terminal-bench/extract-elf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/extract-elf:20251031
+    - name: terminal-bench/extract-moves-from-video
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/extract-moves-from-video:20251031
+    - name: terminal-bench/feal-differential-cryptanalysis
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/feal-differential-cryptanalysis:20251031
+    - name: terminal-bench/feal-linear-cryptanalysis
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/feal-linear-cryptanalysis:20251031
+    - name: terminal-bench/filter-js-from-html
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/filter-js-from-html:20251031
+    - name: terminal-bench/financial-document-processor
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/financial-document-processor:20251031
+    - name: terminal-bench/fix-code-vulnerability
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-code-vulnerability:20251031
+    - name: terminal-bench/fix-git
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-git:20251031
+    - name: terminal-bench/fix-ocaml-gc
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/fix-ocaml-gc:20251031
+    - name: terminal-bench/gcode-to-text
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/gcode-to-text:20251031
+    - name: terminal-bench/git-leak-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/git-leak-recovery:20251031
+    - name: terminal-bench/git-multibranch
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/git-multibranch:20251031
+    - name: terminal-bench/gpt2-codegolf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/gpt2-codegolf:20251031
+    - name: terminal-bench/headless-terminal
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/headless-terminal:20251031
+    - name: terminal-bench/hf-model-inference
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/hf-model-inference:20251031
+    - name: terminal-bench/install-windows-3-11
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/install-windows-3.11:20251031
+    - name: terminal-bench/kv-store-grpc
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/kv-store-grpc:20251031
+    - name: terminal-bench/large-scale-text-editing
+      agent_timeout_sec: 1200.0
+      verifier_timeout_sec: 1200.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/large-scale-text-editing:20251031
+    - name: terminal-bench/largest-eigenval
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/largest-eigenval:20251031
+    - name: terminal-bench/llm-inference-batching-scheduler
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/llm-inference-batching-scheduler:20251031
+    - name: terminal-bench/log-summary-date-ranges
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/log-summary-date-ranges:20251031
+    - name: terminal-bench/mailman
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/mailman:20251031
+    - name: terminal-bench/make-doom-for-mips
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/make-doom-for-mips:20251031
+    - name: terminal-bench/make-mips-interpreter
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/make-mips-interpreter:20251031
+    - name: terminal-bench/mcmc-sampling-stan
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 4
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/mcmc-sampling-stan:20251031
+    - name: terminal-bench/merge-diff-arc-agi-task
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/merge-diff-arc-agi-task:20251031
+    - name: terminal-bench/model-extraction-relu-logits
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/model-extraction-relu-logits:20251031
+    - name: terminal-bench/modernize-scientific-stack
+      agent_timeout_sec: 600.0
+      verifier_timeout_sec: 600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/modernize-scientific-stack:20251031
+    - name: terminal-bench/mteb-leaderboard
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/mteb-leaderboard:20251031
+    - name: terminal-bench/mteb-retrieve
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/mteb-retrieve:20251031
+    - name: terminal-bench/multi-source-data-merger
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/multi-source-data-merger:20251031
+    - name: terminal-bench/nginx-request-logging
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/nginx-request-logging:20251031
+    - name: terminal-bench/openssl-selfsigned-cert
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/openssl-selfsigned-cert:20251031
+    - name: terminal-bench/overfull-hbox
+      agent_timeout_sec: 750.0
+      verifier_timeout_sec: 360.0
+      cpus: 2
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/overfull-hbox:20251031
+    - name: terminal-bench/password-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/password-recovery:20251031
+    - name: terminal-bench/path-tracing
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/path-tracing:20251031
+    - name: terminal-bench/path-tracing-reverse
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/path-tracing-reverse:20251031
+    - name: terminal-bench/polyglot-c-py
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/polyglot-c-py:20251031
+    - name: terminal-bench/polyglot-rust-c
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/polyglot-rust-c:20251031
+    - name: terminal-bench/portfolio-optimization
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/portfolio-optimization:20251031
+    - name: terminal-bench/protein-assembly
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/protein-assembly:20251031
+    - name: terminal-bench/prove-plus-comm
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/prove-plus-comm:20251031
+    - name: terminal-bench/pypi-server
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pypi-server:20251031
+    - name: terminal-bench/pytorch-model-cli
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pytorch-model-cli:20251031
+    - name: terminal-bench/pytorch-model-recovery
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/pytorch-model-recovery:20251031
+    - name: terminal-bench/qemu-alpine-ssh
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/qemu-alpine-ssh:20251031
+      defects: *id002
+    - name: terminal-bench/qemu-startup
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/qemu-startup:20251031
+      defects: *id003
+    - name: terminal-bench/query-optimize
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/query-optimize:20251031
+    - name: terminal-bench/raman-fitting
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/raman-fitting:20251031
+    - name: terminal-bench/regex-chess
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/regex-chess:20251031
+    - name: terminal-bench/regex-log
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/regex-log:20251031
+    - name: terminal-bench/reshard-c4-data
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/reshard-c4-data:20251031
+    - name: terminal-bench/rstan-to-pystan
+      agent_timeout_sec: 1800.0
+      verifier_timeout_sec: 1800.0
+      cpus: 4
+      memory_mb: 8192
+      storage_mb: 10240
+      docker_image: alexgshaw/rstan-to-pystan:20251031
+    - name: terminal-bench/sam-cell-seg
+      agent_timeout_sec: 7200.0
+      verifier_timeout_sec: 7200.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/sam-cell-seg:20251031
+    - name: terminal-bench/sanitize-git-repo
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sanitize-git-repo:20251031
+    - name: terminal-bench/schemelike-metacircular-eval
+      agent_timeout_sec: 2400.0
+      verifier_timeout_sec: 2400.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/schemelike-metacircular-eval:20251031
+    - name: terminal-bench/sparql-university
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sparql-university:20251031
+    - name: terminal-bench/sqlite-db-truncate
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sqlite-db-truncate:20251031
+    - name: terminal-bench/sqlite-with-gcov
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/sqlite-with-gcov:20251031
+    - name: terminal-bench/torch-pipeline-parallelism
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/torch-pipeline-parallelism:20251031
+    - name: terminal-bench/torch-tensor-parallelism
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/torch-tensor-parallelism:20251031
+    - name: terminal-bench/train-fasttext
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 4096
+      storage_mb: 10240
+      docker_image: alexgshaw/train-fasttext:20251031
+    - name: terminal-bench/tune-mjcf
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/tune-mjcf:20251031
+    - name: terminal-bench/video-processing
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/video-processing:20251031
+    - name: terminal-bench/vulnerable-secret
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/vulnerable-secret:20251031
+    - name: terminal-bench/winning-avg-corewars
+      agent_timeout_sec: 3600.0
+      verifier_timeout_sec: 3600.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/winning-avg-corewars:20251031
+    - name: terminal-bench/write-compressor
+      agent_timeout_sec: 900.0
+      verifier_timeout_sec: 900.0
+      cpus: 1
+      memory_mb: 2048
+      storage_mb: 10240
+      docker_image: alexgshaw/write-compressor:20251031

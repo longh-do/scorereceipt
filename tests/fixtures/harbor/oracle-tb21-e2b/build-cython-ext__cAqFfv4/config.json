@@ -1,0 +1,16 @@
+{
+    "task": {
+        "name": "terminal-bench/build-cython-ext",
+        "ref": "sha256:35dc561790e73f13e59837828ac0863c0893edc6b71d42cf7d58656c843adf12",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "build-cython-ext__cAqFfv4",
+    "trials_dir": "~/results/h0/jobs/oracle-tb21-e2b",
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "c5199ec2-1d31-4ce8-87d0-a1ec643e23ca"
+}

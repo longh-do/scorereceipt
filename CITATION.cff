@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use ScoreReceipt, please cite it as below."
+title: "ScoreReceipt: itemised receipts for agent benchmark scores"
+authors:
+  - family-names: Do
+    given-names: Long
+license: Apache-2.0
+version: 0.1.0
+repository-code: "https://github.com/longh-do/scorereceipt"

@@ -1,0 +1,180 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "dna-insert__k7Rt2xb__agent",
+  "agent": {
+    "name": "terminus-2",
+    "version": "2.0.0",
+    "model_name": "anthropic/claude-haiku-5-5",
+    "extra": {
+      "parser": "json",
+      "llm_kwargs": {
+        "extra_headers": {
+          "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-11-12T08:14:59.864313+00:00",
+      "source": "user",
+      "message": "<message removed: 4058 chars>"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-11-12T08:15:02.855720+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 304 chars>",
+      "reasoning_content": "<reasoning_content removed: 64 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_0_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 7 chars>",
+            "duration": 0.1
+          }
+        },
+        {
+          "tool_call_id": "call_0_2",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 20 chars>",
+            "duration": 0.1
+          }
+        },
+        {
+          "tool_call_id": "call_0_3",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 84 chars>",
+            "duration": 1.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 7816 chars> Previous response had warnings"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1368,
+        "completion_tokens": 308,
+        "cost_usd": 0.0003249
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-11-12T08:15:21.872295+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 745 chars>",
+      "reasoning_content": "<reasoning_content removed: 1288 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 515 chars>",
+            "duration": 2.0
+          }
+        },
+        {
+          "tool_call_id": "call_1_2",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 146 chars>",
+            "duration": 5.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 950 chars> Previous response had warnings"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6654,
+        "completion_tokens": 2374,
+        "cached_tokens": 1364,
+        "cost_usd": 0.0018617899999999999
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-11-12T08:16:30.674581+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 740 chars>",
+      "reasoning_content": "<reasoning_content removed: 1377 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 162 chars>",
+            "duration": 60.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_2_1",
+            "content": "<observation removed: 304 chars>"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7919,
+        "completion_tokens": 1622,
+        "cached_tokens": 6650,
+        "cost_usd": 0.0010360249999999999
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-11-12T08:17:13.642839+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 815 chars>",
+      "reasoning_content": "<reasoning_content removed: 1027 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 1401 chars>",
+            "duration": 30.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3_1",
+            "content": "<observation removed: 1985 chars> Previous response had warnings"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 8493,
+        "completion_tokens": 3013,
+        "cached_tokens": 7915,
+        "cost_usd": 0.0016578000000000005
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 46641,
+    "total_completion_tokens": 9490,
+    "total_cached_tokens": 35308,
+    "total_cost_usd": 0.006514105
+  }
+}

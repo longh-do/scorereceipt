@@ -1,0 +1,183 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "pypi-server__UyMwP8Z__agent",
+  "agent": {
+    "name": "terminus-2",
+    "version": "2.0.0",
+    "model_name": "anthropic/claude-haiku-5-5",
+    "extra": {
+      "parser": "json",
+      "llm_kwargs": {
+        "extra_headers": {
+          "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-11-12T08:14:45.936324+00:00",
+      "source": "user",
+      "message": "<message removed: 3797 chars>"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-11-12T08:14:54.603557+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 285 chars>",
+      "reasoning_content": "<reasoning_content removed: 834 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_0_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 219 chars>",
+            "duration": 2.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_0_1",
+            "content": "<observation removed: 612 chars> Previous response had warnings"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1243,
+        "completion_tokens": 1121,
+        "cost_usd": 0.000715775
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-11-12T08:15:58.426567+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 470 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 680 chars>",
+            "duration": 1.0
+          }
+        },
+        {
+          "tool_call_id": "call_1_2",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 68 chars>",
+            "duration": 60.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 5654 chars>"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1821,
+        "completion_tokens": 636,
+        "cached_tokens": 1239,
+        "cost_usd": 0.00040304
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-11-12T08:16:39.829346+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 580 chars>",
+      "reasoning_content": "<reasoning_content removed: 580 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 99 chars>",
+            "duration": 3.0
+          }
+        },
+        {
+          "tool_call_id": "call_2_2",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 103 chars>",
+            "duration": 3.0
+          }
+        },
+        {
+          "tool_call_id": "call_2_3",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 267 chars>",
+            "duration": 30.0
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "<observation removed: 1068 chars> Previous response had warnings"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5099,
+        "completion_tokens": 1088,
+        "cached_tokens": 1817,
+        "cost_usd": 0.00097232
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-11-12T08:16:42.411400+00:00",
+      "source": "agent",
+      "model_name": "claude-haiku-5-5",
+      "message": "<message removed: 413 chars>",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3_1",
+          "function_name": "bash_command",
+          "arguments": {
+            "keystrokes": "<keystrokes removed: 71 chars>",
+            "duration": 1.0
+          }
+        },
+        {
+          "tool_call_id": "call_3_task_complete",
+          "function_name": "mark_task_complete",
+          "arguments": {}
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3_1",
+            "content": "<observation removed: 609 chars>"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6352,
+        "completion_tokens": 254,
+        "cached_tokens": 5095,
+        "cost_usd": 0.00033497499999999994
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 21387,
+    "total_completion_tokens": 3333,
+    "total_cached_tokens": 14499,
+    "total_cost_usd": 0.00267199
+  }
+}

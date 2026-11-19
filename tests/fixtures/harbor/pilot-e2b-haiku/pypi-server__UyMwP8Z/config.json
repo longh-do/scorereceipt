@@ -1,0 +1,29 @@
+{
+    "task": {
+        "name": "terminal-bench/pypi-server",
+        "ref": "sha256:1a1e0542f58e2d3362fec17a9bbb98667717d9a4a3e9a4c8413d3150a4fa0ff1",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "pypi-server__UyMwP8Z",
+    "trials_dir": "~/results/h0/jobs/pilot-e2b-haiku",
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "anthropic/claude-haiku-5-5",
+        "kwargs": {
+            "api_base": "https://api.anthropic.com",
+            "reasoning_effort": "medium",
+            "llm_kwargs": {
+                "extra_headers": {
+                    "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+                }
+            }
+        }
+    },
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "fb86fd76-d585-4d85-a41d-b91864bfabf2"
+}

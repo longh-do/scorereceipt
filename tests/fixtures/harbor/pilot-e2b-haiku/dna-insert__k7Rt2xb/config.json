@@ -1,0 +1,29 @@
+{
+    "task": {
+        "name": "terminal-bench/dna-insert",
+        "ref": "sha256:37fc023970e3464c1acc31f43e04a0b4b94758130d340788f261f00764d9e530",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "dna-insert__k7Rt2xb",
+    "trials_dir": "~/results/h0/jobs/pilot-e2b-haiku",
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "anthropic/claude-haiku-5-5",
+        "kwargs": {
+            "api_base": "https://api.anthropic.com",
+            "reasoning_effort": "medium",
+            "llm_kwargs": {
+                "extra_headers": {
+                    "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+                }
+            }
+        }
+    },
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "fb86fd76-d585-4d85-a41d-b91864bfabf2"
+}

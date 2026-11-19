@@ -1,0 +1,29 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1794471407.4114683,
+            "stop": 1794471408.7816753
+        },
+        "tests": [
+            {
+                "name": "test_1",
+                "status": "passed",
+                "duration": 1.353380168000001,
+                "start": 1794471407.427813,
+                "stop": 1794471408.7814753,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            }
+        ]
+    }
+}

@@ -1,0 +1,24 @@
+# Example: terminus-2 with Claude Haiku 5.5 on five short Terminal-Bench 2.1 tasks, two seeds, E2B sandboxes.
+#   scorereceipt plan matrices/example.yaml       # cells and a cost estimate
+#   scorereceipt run matrices/example.yaml        # needs ANTHROPIC_API_KEY and E2B_API_KEY
+# Results go to ./results/<name>/ (jobs, configs, logs, queue).
+name: example
+benchmark: terminal-bench@2.1
+tasks:
+  - terminal-bench/dna-insert
+  - terminal-bench/git-leak-recovery
+  - terminal-bench/multi-source-data-merger
+  - terminal-bench/pypi-server
+  - terminal-bench/regex-log
+agents: [terminus-2]
+agent_import_paths:
+  terminus-2: "scorereceipt.agents.guarded:GuardedTerminus2"   # stops after 3 empty (declined) replies in a row
+endpoints:
+  - anthropic/claude-haiku-5-5
+seeds: [1, 2]
+sandbox:
+  default: e2b
+  concurrency: {e2b: 5}
+  environment_kwargs:
+    e2b: {sandbox_timeout_secs: 3600}
+cap_usd: 2

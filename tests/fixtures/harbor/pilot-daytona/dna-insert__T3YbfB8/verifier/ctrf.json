@@ -1,0 +1,32 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 1,
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1794471632.3516634,
+            "stop": 1794471632.4195418
+        },
+        "tests": [
+            {
+                "name": "test_1",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0034888710360974073,
+                "start": 1794471632.3983452,
+                "stop": 1794471632.4193747,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>",
+                "trace": "<trace removed: 3222 chars>",
+                "message": "<message removed: 59 chars>"
+            }
+        ]
+    }
+}

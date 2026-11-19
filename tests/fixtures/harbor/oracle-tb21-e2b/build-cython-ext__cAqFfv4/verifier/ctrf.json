@@ -1,0 +1,122 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 11,
+            "passed": 10,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1794471820.8251042,
+            "stop": 1794471825.1483922
+        },
+        "tests": [
+            {
+                "name": "test_1",
+                "status": "passed",
+                "duration": 0.05234332699998845,
+                "start": 1794471820.854124,
+                "stop": 1794471820.906743,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_2",
+                "status": "passed",
+                "duration": 0.0003478510000007873,
+                "start": 1794471820.9069762,
+                "stop": 1794471820.9075108,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_3",
+                "status": "passed",
+                "duration": 0.00039886200001149064,
+                "start": 1794471820.9076908,
+                "stop": 1794471820.9082012,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_4",
+                "status": "passed",
+                "duration": 1.4669865549999912,
+                "start": 1794471820.9083898,
+                "stop": 1794471822.3756003,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_5",
+                "status": "passed",
+                "duration": 0.00040625600000510076,
+                "start": 1794471822.3758852,
+                "stop": 1794471822.3764224,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_6",
+                "status": "passed",
+                "duration": 0.0003639150000083191,
+                "start": 1794471822.376584,
+                "stop": 1794471822.3770728,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_7",
+                "status": "passed",
+                "duration": 0.00025076299999682305,
+                "start": 1794471822.377245,
+                "stop": 1794471822.3776019,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_8",
+                "status": "passed",
+                "duration": 0.0008026409999928319,
+                "start": 1794471822.3777804,
+                "stop": 1794471822.3787718,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_9",
+                "status": "passed",
+                "duration": 0.003863195999997515,
+                "start": 1794471822.37897,
+                "stop": 1794471822.3830745,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_10",
+                "status": "passed",
+                "duration": 0.10825628399999232,
+                "start": 1794471822.3833513,
+                "stop": 1794471822.491886,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>"
+            },
+            {
+                "name": "test_11",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 2.630091493000009,
+                "start": 1794471822.4921472,
+                "stop": 1794471825.148191,
+                "retries": 0,
+                "file_path": "<file_path removed: 15 chars>",
+                "trace": "<trace removed: 1749 chars>",
+                "message": "<message removed: 59 chars>"
+            }
+        ]
+    }
+}

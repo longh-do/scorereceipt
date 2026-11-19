@@ -1,0 +1,41 @@
+{
+    "job_name": "pilot-e2b-haiku",
+    "jobs_dir": "~/results/h0/jobs",
+    "retry": {
+        "max_retries": 3,
+        "max_wait_sec": 120.0
+    },
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "agents": [
+        {
+            "name": "terminus-2",
+            "model_name": "anthropic/claude-haiku-5-5",
+            "kwargs": {
+                "api_base": "https://api.anthropic.com",
+                "reasoning_effort": "medium",
+                "llm_kwargs": {
+                    "extra_headers": {
+                        "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+                    }
+                }
+            }
+        }
+    ],
+    "datasets": [
+        {
+            "name": "terminal-bench/terminal-bench-2-1",
+            "ref": "sha256:7d7bdc1cbedad549fc1140404bd4dc45e5fd0ea7c4186773687d177ad3a0699a",
+            "task_names": [
+                "terminal-bench/dna-insert",
+                "terminal-bench/git-leak-recovery",
+                "terminal-bench/multi-source-data-merger",
+                "terminal-bench/pypi-server"
+            ]
+        }
+    ]
+}

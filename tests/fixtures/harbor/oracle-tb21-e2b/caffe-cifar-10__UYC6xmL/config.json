@@ -1,0 +1,16 @@
+{
+    "task": {
+        "name": "terminal-bench/caffe-cifar-10",
+        "ref": "sha256:7b0045106d7d5af724efe96b610ba64f7893f5c88528401c573c4d47e384e2bf",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "caffe-cifar-10__UYC6xmL",
+    "trials_dir": "~/results/h0/jobs/oracle-tb21-e2b",
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "c5199ec2-1d31-4ce8-87d0-a1ec643e23ca"
+}

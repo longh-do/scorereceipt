@@ -1,0 +1,16 @@
+{
+    "task": {
+        "name": "terminal-bench/fix-git",
+        "ref": "sha256:16948b980df9d96de616a205f5acca1c5d395de83ff4f8ffabcafacb93226f2e",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "fix-git__8gq6Yya",
+    "trials_dir": "~/results/h0/jobs/oracle-tb21-e2b",
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "c5199ec2-1d31-4ce8-87d0-a1ec643e23ca"
+}

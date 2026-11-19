@@ -1,0 +1,26 @@
+{
+    "task": {
+        "name": "terminal-bench/git-leak-recovery",
+        "ref": "sha256:22a9ec10dbd4cd8b99477b70e1944103775ca41de9b9e0025ec4898cd17bd334",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "git-leak-recovery__EVYG83b",
+    "trials_dir": "~/results/h0/jobs/pilot-daytona",
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "anthropic/claude-haiku-5-5",
+        "kwargs": {
+            "api_base": "https://api.anthropic.com",
+            "reasoning_effort": "medium",
+            "llm_kwargs": {
+                "extra_headers": {
+                    "anthropic-workspace-id": "<ANTHROPIC_WORKSPACE_ID>"
+                }
+            }
+        }
+    },
+    "environment": {
+        "type": "daytona"
+    },
+    "job_id": "11669e82-c0b2-450a-b022-20d6b39950ab"
+}

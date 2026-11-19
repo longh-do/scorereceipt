@@ -1,0 +1,16 @@
+{
+    "task": {
+        "name": "terminal-bench/dna-insert",
+        "ref": "sha256:37fc023970e3464c1acc31f43e04a0b4b94758130d340788f261f00764d9e530",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "dna-insert__n5BfVcA",
+    "trials_dir": "~/results/h0/jobs/oracle-tb21-e2b",
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "c5199ec2-1d31-4ce8-87d0-a1ec643e23ca"
+}

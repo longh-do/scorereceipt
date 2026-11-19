@@ -1,0 +1,16 @@
+{
+    "task": {
+        "name": "terminal-bench/qemu-startup",
+        "ref": "sha256:8e58263747da7dc688ad470688fb72825c4ba2c1c40443fa0f52963645bbd999",
+        "source": "terminal-bench/terminal-bench-2-1"
+    },
+    "trial_name": "qemu-startup__ZMFBZ2k",
+    "trials_dir": "~/results/h0/jobs/oracle-tb21-e2b",
+    "environment": {
+        "type": "e2b",
+        "kwargs": {
+            "sandbox_timeout_secs": 3600
+        }
+    },
+    "job_id": "c5199ec2-1d31-4ce8-87d0-a1ec643e23ca"
+}

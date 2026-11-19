@@ -61,7 +61,7 @@ for _cause, _names in {
     "unclassified": "NonZeroAgentExitCodeError",
     "agent_exhausted_budget": (
         "AgentTimeoutError ContextWindowExceededError OutputTokenExceededError ContextLengthExceededError "
-        "OutputLengthExceededError"
+        "OutputLengthExceededError AgentReplyLoopError"  # the last one: agents/guarded.py
     ),
     "agent_refused_task": "AgentSafetyRefusalError ContentPolicyViolationError",
     "verifier_failed": "VerifierTimeoutError RewardFileNotFoundError RewardFileEmptyError VerifierOutputParseError",

@@ -122,3 +122,20 @@ def test_titles_and_check(tmp_path):
     with pytest.raises(NotImplementedError):
         check_bibtex(bib, sources=["crossref"])
     assert set(BUILTIN_SOURCES) == {"crossref", "openalex", "dblp", "acl", "s2"}
+
+
+def test_run_refuses_to_start_when_the_estimate_is_above_the_cap(tmp_path, capsys, monkeypatch):
+    from pathlib import Path
+
+    from scorereceipt.collect import collect, write_parquet
+
+    fixtures = Path(__file__).parent / "fixtures"
+    profile = write_parquet(collect(fixtures / "harbor"), tmp_path / "profile.parquet")
+    matrix = tmp_path / "m.yaml"
+    matrix.write_text((Path(__file__).parents[1] / "matrices" / "example.yaml").read_text().replace(
+        "cap_usd: 2", "cap_usd: 0.000001"))
+    monkeypatch.setenv("SCORERECEIPT_WORKSPACE", str(tmp_path))
+    assert main(["run", str(matrix), "--profile-from", str(profile)]) == 1
+    out = capsys.readouterr().out
+    assert "estimate $" in out and "refused: estimate" in out and "above the cap" in out
+    assert not (tmp_path / "results").exists()  # refused before any folder or job was created

@@ -51,10 +51,12 @@ provider, concurrency per provider and, optionally, a task map that sends each t
 ```bash
 scorereceipt plan matrices/example.yaml --profile-from earlier_trials.parquet   # jobs and a cost estimate
 scorereceipt run matrices/example.yaml --dry-run
-scorereceipt run matrices/example.yaml
+scorereceipt run matrices/example.yaml --profile-from earlier_trials.parquet
 ```
 
-`run` refuses to start when the estimate exceeds `cap_usd`. While jobs run it checks, every few seconds:
+With `--profile-from earlier_trials.parquet`, `run` estimates the cost first and refuses to start when the
+estimate exceeds `cap_usd`; without a profile the cap still stops the run as spending reaches it. While jobs
+run it checks, every few seconds:
 
 1. **circuit breaker**: any trial showing an account-level error (organization disabled, authentication, permission,
    exhausted credit or quota), three trials in a row ending on a provider error a retry cannot fix, or five trials

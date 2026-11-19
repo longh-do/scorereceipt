@@ -19,7 +19,8 @@ While a job runs the lane checks, in this order:
    job and writes ``<queue>/STOP``, which stops every lane. (On 2026-11-12 lanes kept starting trials for four hours
    against a disabled organization, after about 1,000 declined requests; this is the fix.)
 2. **Spend cap** (every ``poll_s``): ``CostMeter.spend()`` at or above the cap interrupts the job and ends the lane.
-3. **Reply loop**: a running trial whose log shows ``loop_threshold`` unparseable replies in a row.
+3. **Reply loop**: a running trial whose log shows ``loop_threshold`` (60) unparseable replies in a row. A backstop:
+   the guarded agent ends such a trial itself after 25, without stopping the job.
 4. **Stop files**: ``<queue>/KILL`` interrupts now; ``<queue>/STOP`` or ``<queue>/<lane>.STOP`` ends the lane
    after the current job.
 
@@ -155,7 +156,7 @@ def provider_breaker(job_dir: Path, streak_limit: int = 3,
     return None
 
 
-def looping_trials(job_dir: Path, threshold: int = 40) -> list[str]:
+def looping_trials(job_dir: Path, threshold: int = 60) -> list[str]:
     """Running trials whose log shows ``threshold`` unparseable replies since the last command it sent."""
     out: list[str] = []
     if not job_dir.is_dir():
@@ -212,7 +213,7 @@ def _interrupt(proc: subprocess.Popen) -> None:
 
 def run_lane(cells: Sequence[Cell], dirs: ExperimentDirs, registry: EndpointRegistry, *, lane: str,
              cap_usd: float | None, meter: CostMeter, harbor_bin: str | None = None, poll_s: float = 45,
-             breaker_s: float = 15, tick_s: float = 5, loop_threshold: int = 40, dry_run: bool = False,
+             breaker_s: float = 15, tick_s: float = 5, loop_threshold: int = 60, dry_run: bool = False,
              env: Mapping[str, str] | None = None) -> list[JobOutcome]:
     """Run ``cells`` one after another. Returns one outcome per cell that was looked at."""
     outcomes: list[JobOutcome] = []

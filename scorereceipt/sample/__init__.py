@@ -1,1 +1,1 @@
-"""Bundled sample results for `scorereceipt demo` (scrubbed trial table from the H0 pilot)."""
+"""Bundled sample results for `scorereceipt demo` (a scrubbed trial table of Terminal-Bench 2.1 runs)."""

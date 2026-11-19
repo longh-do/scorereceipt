@@ -48,6 +48,7 @@ NO_RETRY = sorted({
     "VerifierOutputParseError", "ApiUsageLimitError", "AgentSafetyRefusalError", "AgentAuthenticationError",
     "ModelNotFoundError", "UnsupportedModelParametersError",
     "BadRequestError", "AuthenticationError", "PermissionDeniedError", "NotFoundError", "BudgetExceededError",
+    "AgentReplyLoopError",
 })
 DEFAULT_RETRY = {"max_retries": 3, "max_wait_sec": 120.0, "exclude_exceptions": NO_RETRY}
 

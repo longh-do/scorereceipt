@@ -175,5 +175,5 @@ def test_looping_trials(tmp_path):
     job = tmp_path / "job"
     t = job / "t1"
     t.mkdir(parents=True)
-    (t / "trial.log").write_text("Sending keys: ls\n" + "No valid JSON object found\n" * 45)
-    assert looping_trials(job) and not looping_trials(job, threshold=50)
+    (t / "trial.log").write_text("Sending keys: ls\n" + "No valid JSON object found\n" * 65)
+    assert looping_trials(job) and not looping_trials(job, threshold=70)  # default 60: a backstop to the agent guard

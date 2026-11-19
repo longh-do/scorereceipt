@@ -4,7 +4,7 @@
     scorereceipt status ROOT                                       per job: pass, fail, refused, infra, running, cost
     scorereceipt endpoints [--check]                               registry entries; whether each key variable is set
     scorereceipt plan MATRIX.yaml [--profile-from TRIALS.parquet]  cells, trials, and a cost estimate
-    scorereceipt run MATRIX.yaml [--dry-run] [--experiment NAME]   run the matrix (lanes, cap, circuit breaker)
+    scorereceipt run MATRIX.yaml [--dry-run] [--profile-from T.parquet]  run the matrix (estimate, cap, breaker)
     scorereceipt stats TRIALS.parquet [--by COL ...]               pass rates with task-bootstrap intervals
     scorereceipt receipt TRIALS.parquet --where COL=VALUE ...      itemised receipt for one arm (Markdown and JSON)
     scorereceipt report TRIALS.parquet --by COL ... -o DIR         tables (CSV, LaTeX) and a figure for a paper
@@ -105,7 +105,16 @@ def _plan(a: argparse.Namespace) -> int:
 def _run(a: argparse.Namespace) -> int:
     from scorereceipt.run import run_matrix
 
-    s = run_matrix(a.matrix, experiment=a.experiment, dry_run=a.dry_run)
+    profile = None
+    if a.profile_from:
+        import pandas as pd
+
+        from scorereceipt.budget import measured_profiles
+
+        profile = measured_profiles(pd.read_parquet(a.profile_from))
+    s = run_matrix(a.matrix, experiment=a.experiment, dry_run=a.dry_run, profile=profile)
+    if s.estimate_usd is not None:
+        print(f"estimate ${s.estimate_usd:.2f}")
     for o in s.outcomes:
         print(f"[{o.lane}] {o.job}: {o.outcome}")
     if s.refused:
@@ -241,7 +250,7 @@ def _demo(a: argparse.Namespace) -> int:
     reg = load_endpoints()
     benchmarks = load_benchmarks()
     arms = df.groupby(["model", "effort"], dropna=False).size().reset_index(name="trials")
-    print(f"Bundled sample: {len(df)} trials from the H0 pilot (Terminal-Bench 2.1, terminus-2).\n")
+    print(f"Bundled sample: {len(df)} scrubbed trials of Terminus-2 on Terminal-Bench 2.1 (November 2026).\n")
     print(arms.to_string(index=False))
     for _, arm in arms.iterrows():
         where = {"model": arm["model"]}
@@ -274,6 +283,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("matrix")
     s.add_argument("--experiment")
     s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--profile-from", help="trial table with measured token use: refuse to start above the cap")
     s.set_defaults(func=_run)
     s = sub.add_parser("stats", help="pass rates with intervals")
     s.add_argument("trials")

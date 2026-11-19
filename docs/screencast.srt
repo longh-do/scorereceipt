@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:08,240
+ScoreReceipt puts an itemised receipt next to every agent benchmark score. It is built on Harbor, the runner behind Terminal-Bench.
+
+2
+00:00:08,690 --> 00:00:22,850
+An agent's score depends on more than the model. It depends on the host and its price, the sandbox, the harness, the dataset version, the number of repeats, and on how crashed trials were counted. Reports rarely say.
+
+3
+00:00:23,300 --> 00:00:31,460
+Install it and run the demo. It replays real, scrubbed trials into receipts. No API key and no sandbox are needed.
+
+4
+00:00:31,910 --> 00:00:47,270
+A receipt lists the host and the price in force, the harness and the dataset digest, and two scores. One counts valid trials only, with a task bootstrap interval. The other is Harbor's own job mean, which scores every crashed trial as a failure.
+
+5
+00:00:47,720 --> 00:00:57,320
+Experiments are matrices of tasks, endpoints, seeds and sandboxes. Plan estimates the cost from measured token use before anything runs.
+
+6
+00:00:57,770 --> 00:01:14,090
+Run first estimates the cost from measured token use, and refuses to start above the cap. While it runs, it stops every lane when the provider refuses the account, and the agent ends trials that keep asking after the model has declined, or that stop producing commands.
+
+7
+00:01:14,540 --> 00:01:28,140
+That last guard matters. In our runs, one trial asked again six hundred and twenty-two times in fifteen minutes after the model declined. The library priced those refusals at forty-four dollars. The provider does not bill them.
+
+8
+00:01:28,590 --> 00:01:42,190
+Receipts also list task problems. Running the reference solutions shows two tasks whose verifiers cannot install their own test tools, so every agent scores zero there, and one task that fails only on this sandbox provider.
+
+9
+00:01:42,640 --> 00:01:47,760
+Report writes the tables and the figure for a paper, with both scores side by side.
+
+10
+00:01:48,210 --> 00:01:55,330
+On thirty-nine finished jobs, the table reproduces Harbor's own counts, tokens, cost and mean exactly.
+
+11
+00:01:55,780 --> 00:01:59,940
+The code, a notebook and the paper are on GitHub. Thanks for watching.

@@ -88,8 +88,12 @@ def score_table(trials: pd.DataFrame, by: Sequence[str], *, n_boot: int = 10_000
         n_pass = int(scored["success"].fillna(False).astype(bool).sum())
         cost = part["cost_usd"].astype(float)
         row: dict[str, Any] = dict(zip(by, key))
+        if "seed" in part.columns and part["seed"].notna().any():
+            seeds = int(part["seed"].nunique())  # distinct seeds; a re-run of the same seed is not another seed
+        else:
+            seeds = int(scored.groupby("task_id").size().max()) if len(scored) else 0
         row.update(arm=arm_label(key), tasks=int(part["task_id"].nunique()), finished=len(part), scored=len(scored),
-                   passed=n_pass, seeds=int(part.groupby("task_id").size().max()) if len(part) else 0,
+                   passed=n_pass, seeds=seeds,
                    valid_only=n_pass / len(scored) if len(scored) else np.nan,
                    all_attempts=n_pass / len(part) if len(part) else np.nan,
                    infra_failures=int(ended.isin(INFRA_CAUSES).sum()),

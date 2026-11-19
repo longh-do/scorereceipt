@@ -33,7 +33,9 @@ at the first that verifies the entry. Default order (``DEFAULT_SOURCES``):
 - ``acl``: the ACL Anthology's BibTeX for an anthology id (from a URL or a 10.18653 DOI), else dblp and crossref;
 - ``arxiv``: the export API, by arXiv id, else a title phrase search;
 - ``s2``: Semantic Scholar's graph API, by DOI, arXiv id or ACL id, else the best title match. The key is read
-  from ``SEMANTIC_SCHOLAR_API_KEY`` or ``S2_API_KEY``.
+  from ``SEMANTIC_SCHOLAR_API_KEY`` or ``S2_API_KEY``;
+- ``web``: for an entry with only a ``url`` (documentation, a repository, a web page): the page must load and
+  contain the cited title; such an entry can be ``resolved``, not ``verified``.
 
 Politeness (``RefClient``): one HTTP client, one request at a time, User-Agent ``scorereceipt-refcheck/0.1`` with
 no contact address (so no Crossref "polite pool"). At least 10 s between Semantic Scholar requests (0.1
@@ -501,10 +503,12 @@ class RefClient:
         source.__name__ = name
         return source
 
-    def get(self, url: str, params: dict | None = None, headers: dict | None = None) -> Page:
+    def get(self, url: str, params: dict | None = None, headers: dict | None = None, *,
+            html_ok: bool = False) -> Page:
         """GET a URL. 200 and 404 come back as a Page and are cached; anything else raises SourceUnavailable.
 
-        Headers (the Semantic Scholar key) are neither part of the cache key nor stored.
+        Headers (the Semantic Scholar key) are neither part of the cache key nor stored. An HTML answer means a bot
+        check from a data API, unless ``html_ok`` (the ``web`` source reads web pages).
         """
         key = _cache_key(url, params)
         if key in self._memo:
@@ -514,12 +518,13 @@ class RefClient:
         if page is not None:
             self.cache_hits += 1
         else:
-            page = self._fetch(host, url, params, headers)
+            page = self._fetch(host, url, params, headers, html_ok)
             self._write_cache(host, key, url, params, page)
         self._memo[key] = page
         return page
 
-    def _fetch(self, host: str, url: str, params: dict | None, headers: dict | None) -> Page:
+    def _fetch(self, host: str, url: str, params: dict | None, headers: dict | None,
+               html_ok: bool = False) -> Page:
         if host in self.skipped:
             raise SourceUnavailable(f"{host} skipped for this run ({self.skipped[host]})")
         problem = "no answer"
@@ -534,7 +539,8 @@ class RefClient:
                 self.requests += 1
                 if r.status_code == 404:
                     return Page(404)
-                if r.status_code in (200, 202) and "html" in r.headers.get("content-type", ""):
+                if r.status_code in (200, 202) and "html" in r.headers.get("content-type", "") and not (
+                        html_ok and r.status_code == 200):
                     self._skip(host, f"bot check or web page instead of data (HTTP {r.status_code})")
                 if r.status_code == 200:
                     return Page(200, r.text)
@@ -819,9 +825,51 @@ def s2(entry: BibEntry, client: RefClient | None = None) -> list[Candidate]:
     return [_s2_candidate(p) for p in page.json().get("data") or []] if page.status == 200 else []
 
 
+_PYPI_PROJECT = re.compile(r"^https?://pypi\.org/project/([A-Za-z0-9._-]+)/?")
+
+
+def _page_text(markup: str) -> str:
+    markup = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", markup)
+    return html.unescape(re.sub(r"<[^>]+>", " ", markup))
+
+
+def web(entry: BibEntry, client: RefClient | None = None) -> list[Candidate]:
+    """A cited web page (an entry with a ``url`` and no DOI, arXiv or ACL id): does it load, and does it carry the title?
+
+    The record's title is the cited one when the page's text contains the cited title, or its main part before a
+    colon (case, accents and punctuation aside); otherwise it is the page's own ``<title>``, which then fails to
+    match. Pages give no year or authors, so a match is ``resolved`` at best.
+    """
+    url = (entry.fields.get("url") or "").strip()
+    if not url.startswith(("http://", "https://")) or entry.doi or arxiv_id_of(entry) or acl_id_of(entry):
+        return []
+    client = _need_client(client)
+    pypi = _PYPI_PROJECT.match(url)
+    if pypi:  # PyPI answers browsers' page requests with a bot check; its JSON API is open
+        page = client.get(f"https://pypi.org/pypi/{pypi.group(1)}/json")
+        if page.status != 200:
+            return []
+        info = page.json().get("info") or {}
+        raw, page_title = f"{info.get('name', '')} {info.get('summary', '')}", info.get("name") or url
+    else:
+        page = client.get(url, html_ok=True)
+        if page.status != 200:
+            return []
+        raw = _page_text(page.text or "")
+        found = re.search(r"(?is)<title[^>]*>(.*?)</title>", page.text or "")
+        page_title = html.unescape(found.group(1)).strip() if found else "(page without a title)"
+    text = normalise_title(raw)
+    cited = entry.title or ""
+    parts = [normalise_title(cited), normalise_title(cited.split(":", 1)[0])]
+    # A one-word name counts only when it is distinctive (six letters or more, e.g. a package name).
+    if any(p and (len(p.split()) >= 2 or len(p) >= 6) and f" {p} " in f" {text} " for p in parts):
+        return [Candidate(source="web", title=cited, url=url)]
+    return [Candidate(source="web", title=page_title, url=url)]
+
+
 SOURCES: dict[str, Callable[..., list[Candidate]]] = {
-    "crossref": crossref, "openalex": openalex, "dblp": dblp, "acl": acl, "arxiv": arxiv, "s2": s2}
-DEFAULT_SOURCES = ("crossref", "openalex", "dblp", "acl", "arxiv", "s2")
+    "crossref": crossref, "openalex": openalex, "dblp": dblp, "acl": acl, "arxiv": arxiv, "s2": s2, "web": web}
+DEFAULT_SOURCES = ("crossref", "openalex", "dblp", "acl", "arxiv", "s2", "web")
 # The five sources of the pre-H6 interface, under the name it gave them (arxiv was added later: see SOURCES).
 BUILTIN_SOURCES: dict[str, Callable[..., list[Candidate]]] = {
     name: SOURCES[name] for name in ("crossref", "openalex", "dblp", "acl", "s2")}

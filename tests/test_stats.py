@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import time
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
@@ -109,7 +110,7 @@ def test_a_table_without_scored_trials_gives_an_empty_result(function):
 def test_bootstrap_reports_the_task_macro_rate_and_the_group_sizes():
     trials = table(arm(UNEVEN, system="x"), unscored("t3", system="x"))
     out = stats.bootstrap_ci(trials, ["system"], n_boot=2000)
-    assert list(out.columns) == ["system", "estimate", "lo", "hi", "n_tasks", "n_trials"]
+    assert list(out.columns) == ["system", "estimate", "lo", "hi", "n_tasks", "n_trials", "interval"]
     row = out.iloc[0]
     assert row.estimate == pytest.approx(1 / 2)  # the mean of the task rates, not 4/6 of the trials
     assert (row.n_tasks, row.n_trials) == (3, 6)
@@ -118,38 +119,59 @@ def test_bootstrap_reports_the_task_macro_rate_and_the_group_sizes():
 
 # Exact resampling distributions, worked by hand. Each asked quantile lies well inside a step of the
 # distribution function, so 10,000 resamples must reproduce it exactly.
+def wilson_by_hand(passes: float, n: int, alpha: float) -> tuple[float, float]:
+    z = NormalDist().inv_cdf(1 - alpha / 2)
+    p = passes / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+# The cluster bootstrap draws tasks and averages their observed rates. With few tasks the resampled mean takes
+# few values whose chances are known exactly, so 10,000 resamples must reproduce the quantiles.
 EXACT_INTERVALS = [
-    # One trial per task: the mean of 3 draws from {1, 1, 0} is at most 0, 1/3, 2/3 with chance
-    # 1/27, 7/27, 19/27.
-    ({"t1": [1], "t2": [1], "t3": [0]}, 0.05, 0, 1),
-    ({"t1": [1], "t2": [1], "t3": [0]}, 0.20, 1 / 3, 1),
-    ({"t1": [1], "t2": [1], "t3": [0]}, 0.80, 2 / 3, 2 / 3),
-    # One task, two trials: only the trials are redrawn; their mean is 0, 1/2, 1 with chance 1/4, 1/2, 1/4.
-    ({"t1": [1, 0]}, 0.40, 0, 1),
-    ({"t1": [1, 0]}, 0.60, 1 / 2, 1 / 2),
-    # Both stages. A drawn task contributes 0, 1/2, 1 with chance 5/8, 1/4, 1/8 (t2 always gives 0, t1 is the
-    # case above), so the mean of two draws is at most 0, 1/4, 1/2, 3/4 with chance 25/64, 45/64, 59/64,
-    # 63/64. Drawing tasks alone could never give more than 1/2.
-    ({"t1": [1, 0], "t2": [0, 0]}, 0.05, 0, 3 / 4),
-    ({"t1": [1, 0], "t2": [0, 0]}, 0.20, 0, 1 / 2),
-    # Nothing varies.
-    ({"t1": [1, 1], "t2": [1]}, 0.05, 1, 1),
+    # Task rates 1/2 and 0: the mean of two drawn tasks is 0, 1/4, 1/2 with chance 1/4, 1/2, 1/4. (Redrawing the
+    # trials as well, as the earlier two-stage design did, could also give 3/4.)
+    ({"t1": [1, 0], "t2": [0, 0]}, 0.05, 0, 1 / 2),
+    ({"t1": [1, 0], "t2": [0, 0]}, 0.60, 1 / 4, 1 / 4),
+    # Task rates 1, 1/2, 0 (two trials each): the mean of three draws is 0, 1/6, ..., 1 with cumulative chances
+    # 1/27, 4/27, 10/27, 17/27, 23/27, 26/27, 1, so its 10% and 90% quantiles are 1/6 and 5/6.
+    ({"t1": [1, 1], "t2": [1, 0], "t3": [0, 0]}, 0.20, 1 / 6, 5 / 6),
 ]
+
+
+def widened(estimate: float, lo: float, hi: float, n_tasks: int) -> tuple[float, float]:
+    scale = math.sqrt(n_tasks / (n_tasks - 1))
+    return max(0.0, estimate - scale * (estimate - lo)), min(1.0, estimate + scale * (hi - estimate))
 
 
 @pytest.mark.parametrize(("outcomes", "alpha", "lo", "hi"), EXACT_INTERVALS)
 def test_bootstrap_interval_matches_the_exact_resampling_distribution(outcomes, alpha, lo, hi):
+    # The quantiles of the exact distribution, stretched around the estimate by sqrt(T / (T - 1)).
     row = stats.bootstrap_ci(arm(outcomes), [], alpha=alpha).iloc[0]
-    assert (row.lo, row.hi) == pytest.approx((lo, hi))
+    assert (row.lo, row.hi) == pytest.approx(widened(row.estimate, lo, hi, len(outcomes)))
+    assert row.interval == "bootstrap"
 
 
-def test_bootstrap_spread_matches_the_variance_of_the_two_stage_resample():
-    # A drawn task contributes X / 2 with X ~ Binomial(2, its observed rate). By the law of total variance one
-    # contribution has variance var(rates) + mean(rate (1 - rate) / 2), and the statistic is the mean of
-    # n_tasks of them. (Drawing tasks alone would give the first term only: an interval 11% narrower here.)
+@pytest.mark.parametrize("alpha", [0.05, 0.2])
+def test_one_trial_per_task_gets_wilsons_interval(alpha):
+    # A percentile bootstrap of a 0/1 mean under-covers on small task sets (E4: about 92% at 20 tasks).
+    row = stats.bootstrap_ci(arm({"t1": [1], "t2": [1], "t3": [0]}), [], alpha=alpha).iloc[0]
+    assert row.interval == "wilson" and (row.lo, row.hi) == pytest.approx(wilson_by_hand(2, 3, alpha))
+
+
+def test_an_interval_never_has_zero_width():
+    # Every task passes every trial: a bootstrap would say [1, 1]; Wilson's interval for 20 of 20 tasks does not.
+    row = stats.bootstrap_ci(arm({f"t{i}": [1, 1] for i in range(20)}), []).iloc[0]
+    assert row.interval == "wilson" and row.hi == 1 and row.lo == pytest.approx(wilson_by_hand(20, 20, 0.05)[0])
+    assert 0.8 < row.lo < 0.9
+
+
+def test_bootstrap_spread_matches_the_variance_of_the_task_mean():
+    # Drawing tasks with replacement: the mean of n_tasks draws has variance var(task rates) / n_tasks.
     trials = simulated(1000, 2, 1.0, 1.0, seed=5)
     rates = trials.groupby("task_id")["success"].mean().to_numpy()
-    sd = math.sqrt((rates.var() + (rates * (1 - rates) / 2).mean()) / len(rates))
+    sd = math.sqrt(rates.var(ddof=1) / len(rates))  # the bootstrap spread, with the sqrt(T / (T - 1)) correction
     row = stats.bootstrap_ci(trials, [], n_boot=4000).iloc[0]  # 4 million cells: drawn in several blocks
     assert row.hi - row.lo == pytest.approx(2 * 1.96 * sd, rel=0.05)
     assert (row.lo + row.hi) / 2 == pytest.approx(row.estimate, abs=sd / 4)
@@ -209,19 +231,30 @@ def test_bootstrap_rejects_impossible_settings():
 
 def test_paired_bootstrap_matches_the_exact_distribution_of_a_two_task_table():
     # The per-task differences are 1 and 0, so the mean of two drawn tasks is 0, 1/2, 1 with chance
-    # 1/4, 1/2, 1/4. The p-value is twice the share of resamples at or below zero.
+    # 1/4, 1/2, 1/4; the 95% quantiles 0 and 1, stretched by sqrt(2/1) around 1/2, give [1/2 - sqrt(2)/2, 1]
+    # (capped at 1). The sign-flip test sees one task that differs: either sign is as likely, so p = 1.
     result = stats.paired_bootstrap(two_arms({"t1": [1], "t2": [0]}, {"t1": [0], "t2": [0]}), A, B)
-    assert (result.diff, result.lo, result.hi, result.n_tasks) == (0.5, 0.0, 1.0, 2)
-    assert result.p_value == pytest.approx(2 * 1 / 4, abs=0.03)
+    assert (result.diff, result.hi, result.n_tasks) == (0.5, 1.0, 2)
+    assert result.lo == pytest.approx(0.5 - math.sqrt(2) / 2)
+    assert result.p_value == 1.0 and result.detail["p_method"] == "sign_flip_exact"
     assert result.method == "paired_bootstrap"
 
 
-def test_paired_bootstrap_redraws_the_trials_within_each_task():
-    # One task: a passes 1 of 2, b never. Redrawing a's two trials gives a difference of 0, 1/2, 1 with chance
-    # 1/4, 1/2, 1/4; drawing tasks alone would always give 1/2.
+def test_paired_bootstrap_does_not_redraw_the_trials_within_a_task():
+    # One task: a passes 1 of 2, b never. Its observed difference already carries the seed noise.
     result = stats.paired_bootstrap(two_arms({"t1": [1, 0]}, {"t1": [0, 0]}), A, B)
-    assert (result.diff, result.lo, result.hi, result.n_tasks) == (0.5, 0.0, 1.0, 1)
-    assert result.p_value == pytest.approx(2 * 1 / 4, abs=0.03)
+    assert (result.diff, result.lo, result.hi, result.n_tasks) == (0.5, 0.5, 0.5, 1)
+    assert result.p_value == 1.0
+
+
+def test_with_one_trial_per_task_the_paired_p_value_is_the_exact_mcnemar_test():
+    # 20 tasks; a alone solves 4 of them, the other 16 agree. E4 found the earlier bootstrap p-value 0.02 here.
+    a = {f"t{i:02d}": [int(i < 4 or (i >= 4 and i % 2 == 1))] for i in range(20)}
+    b = {f"t{i:02d}": [int(i >= 4 and i % 2 == 1)] for i in range(20)}
+    trials = two_arms(a, b)
+    result = stats.paired_bootstrap(trials, A, B)
+    assert result.p_value == pytest.approx(2 * 0.5 ** 4) == stats.mcnemar(trials, A, B).p_value
+    assert result.detail["tasks_differing"] == 4
 
 
 def test_paired_comparisons_use_only_tasks_scored_in_both_arms():
@@ -249,10 +282,10 @@ def test_paired_bootstrap_p_value_is_smallest_for_a_clean_sweep_and_large_for_eq
     always, never = {task: [1, 1] for task in tasks}, {task: [0, 0] for task in tasks}
     sweep = stats.paired_bootstrap(two_arms(always, never), A, B, n_boot=999)
     assert (sweep.diff, sweep.lo, sweep.hi) == (1.0, 1.0, 1.0)
-    assert sweep.p_value == pytest.approx(2 * (0 + 1) / (999 + 1))  # no resample at or below zero, yet not 0
+    assert sweep.p_value == pytest.approx(2 / 2 ** 8)  # exact: all 8 differences the same sign
     mixed = {task: [1, 0, i % 2] for i, task in enumerate(tasks)}
     equal = stats.paired_bootstrap(two_arms(mixed, mixed), A, B, n_boot=999)
-    assert equal.diff == 0 and equal.lo < 0 < equal.hi and equal.p_value > 0.9
+    assert equal.diff == 0 and equal.lo == equal.hi == 0 and equal.p_value == 1.0
     single = {task: [i % 2] for i, task in enumerate(tasks)}  # one trial each: every resampled difference 0
     assert stats.paired_bootstrap(two_arms(single, single), A, B, n_boot=999).p_value == 1.0
 

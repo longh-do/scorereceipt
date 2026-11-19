@@ -41,6 +41,8 @@ uv sync                     # Python 3.12; pins harbor[daytona,e2b,blaxel]==0.25
 - `docs/guide.md`: how to use it: endpoints, matrices, runs and their stops, the trial table, the two scores,
   receipts, reports and scrubbing.
 - `examples/demo.ipynb`: the same tour as `scorereceipt demo`, in a notebook (no key, no sandbox).
+- `docs/comparison.md`: what ScoreReceipt adds to Harbor and to other evaluation tools, each claim sourced.
+- `docs/statistics.md`: how the intervals and tests were checked on simulated benchmarks (`scripts/validate_stats.py`).
 
 ## Things that went wrong once, and what the package now does about them
 

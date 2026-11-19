@@ -96,3 +96,12 @@ def test_example_matrix(reg, benches):
     cells = expand(load_matrix(HARNESS / "matrices" / "example.yaml"), benches, reg)
     assert [c.seed for c in cells] == [1, 2] and all(c.sandbox == "e2b" and len(c.tasks) == 5 for c in cells)
     assert all(c.endpoint_id == "anthropic/claude-haiku-5-5" for c in cells)
+
+def test_matrix_retry_settings_merge_over_the_defaults_and_keep_the_no_retry_list():
+    from scorereceipt.matrix import NO_RETRY, Matrix
+
+    m = Matrix(name="t", benchmark="terminal-bench@2.1", endpoints=["anthropic/claude-haiku-5-5"],
+               retry={"max_retries": 6, "max_wait_sec": 600, "exclude_exceptions": ["MyError"]})
+    assert m.retry["max_retries"] == 6 and m.retry["max_wait_sec"] == 600
+    assert set(NO_RETRY) | {"MyError"} == set(m.retry["exclude_exceptions"])
+    assert Matrix(name="t", benchmark="b", endpoints=["e"]).retry["max_retries"] == 3

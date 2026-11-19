@@ -37,12 +37,16 @@ Two pass rates. ``pass_rate`` is passes over trials. ``task_macro`` is the mean 
 pass rate, so every task weighs the same however many repeats it got. They are equal when all tasks have the
 same number of scored repeats. Intervals and paired comparisons are about ``task_macro``.
 
-The bootstrap (``bootstrap_ci``, ``paired_bootstrap``) has two stages: draw tasks with replacement, then
-redraw the trials of every drawn task with replacement, and recompute ``task_macro``. It is the plain cluster
-bootstrap when every task has one repeat. With several repeats it errs on the wide side, because seed noise
-enters twice: the observed task rates already carry it and the second stage adds it again. Results depend
-only on the group's data and ``seed``: the same call gives the same numbers, and a group's interval does not
-change when rows are reordered or other groups are added.
+Intervals and tests. ``bootstrap_ci`` resamples tasks with replacement and averages the drawn tasks' observed
+pass rates (the cluster bootstrap); a task's trials are not redrawn, because its observed rate already carries
+the seed noise. With one scored trial per task, or when every task has the same pass rate (nothing to resample), it
+reports Wilson's score interval instead: a percentile bootstrap of a 0/1 mean under-covers on
+small task sets and claims certainty when every outcome agrees. ``paired_bootstrap`` gives the interval of the
+difference from the same task resampling, shared by both arms, and its p-value from the exact sign-flip
+(randomization) test on the per-task differences, which with one trial per task is the exact McNemar test.
+These choices follow a simulation check of an earlier two-stage design (``docs/statistics.md``). Results
+depend only on the group's data and ``seed``: the same call gives the same numbers, and a group's interval does
+not change when rows are reordered or other groups are added.
 """
 from __future__ import annotations
 
@@ -52,12 +56,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
-from scipy.stats import binom
+from scipy.stats import binom, norm
 
 TASK = "task_id"  # the default cluster: trials of one task are repeats of each other
 PAIRED_ALPHA = 0.05  # paired_bootstrap reports a 95% interval (its signature takes no alpha)
 
 _BLOCK = 1 << 20  # resampled (replicate, task) cells drawn at a time, to bound memory
+EXACT_SIGN_FLIP_MAX = 16  # up to this many non-zero task differences the sign-flip test enumerates every sign
 _TIE = 1e-12  # resampled differences closer to zero than this count as zero
 
 _Counts = tuple[np.ndarray, np.ndarray]  # per task: scored trials (n) and passes among them (k)
@@ -122,12 +127,12 @@ def _macro(n: np.ndarray, k: np.ndarray) -> float:
 
 
 def _resample(arms: Sequence[_Counts], n_boot: int, seed: int) -> np.ndarray:
-    """``n_boot`` two-stage resamples of ``task_macro`` for each arm; shape (number of arms, n_boot).
+    """``n_boot`` cluster-bootstrap resamples of ``task_macro`` for each arm; shape (number of arms, n_boot).
 
-    Stage 1 draws as many tasks as there are, with replacement. All arms share that draw (they must list the
-    same tasks in the same order), which is what keeps a comparison paired. Stage 2 redraws the trials of
-    every drawn task with replacement, separately per arm and per draw: redrawing the n trials of a task that
-    passed k of them gives Binomial(n, k/n) passes, so one binomial draw per drawn task does it.
+    Each resample draws as many tasks as there are, with replacement, and averages the drawn tasks' observed
+    pass rates. All arms share the draw (they must list the same tasks in the same order), which keeps a
+    comparison paired. A task's trials are not redrawn: its observed rate already carries the seed noise, and
+    redrawing would count that noise twice (intervals too wide, paired tests too cautious).
     """
     if n_boot < 1:
         raise ValueError("n_boot must be at least 1")
@@ -139,9 +144,48 @@ def _resample(arms: Sequence[_Counts], n_boot: int, seed: int) -> np.ndarray:
         size = min(step, n_boot - start)
         drawn = rng.integers(0, n_tasks, size=(size, n_tasks))
         for i, (n, k) in enumerate(arms):
-            n_drawn = n[drawn]
-            out[i, start:start + size] = (rng.binomial(n_drawn, (k / n)[drawn]) / n_drawn).mean(axis=1)
+            out[i, start:start + size] = (k / n)[drawn].mean(axis=1)
     return out
+
+
+def _widen(estimate: float, lo: float, hi: float, n_tasks: int, bounds: tuple[float, float]) -> tuple[float, float]:
+    """Stretch a percentile interval around the estimate by sqrt(T / (T - 1)), the finite-sample correction: the
+    bootstrap spread of a mean of T clusters is the plug-in one, smaller than the unbiased one by (T - 1) / T."""
+    scale = float(np.sqrt(n_tasks / (n_tasks - 1))) if n_tasks > 1 else 1.0
+    return (max(bounds[0], estimate - scale * (estimate - lo)), min(bounds[1], estimate + scale * (hi - estimate)))
+
+
+def wilson(passes: float, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Wilson's score interval for a proportion of ``passes`` out of ``n`` (``passes`` may be fractional)."""
+    z = float(norm.ppf(1 - alpha / 2))
+    p = passes / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def _sign_flip_p(differences: np.ndarray, n_perm: int, seed: int) -> tuple[float, str]:
+    """Two-sided p-value of the paired sign-flip test: under "no difference" each task's difference is as
+    likely to have either sign. Exact up to ``EXACT_SIGN_FLIP_MAX`` non-zero differences, else Monte Carlo
+    with one added to count and total."""
+    d = differences[np.abs(differences) > _TIE]
+    if len(d) == 0:
+        return 1.0, "sign_flip_exact"
+    observed = abs(d.sum()) - _TIE
+    if len(d) <= EXACT_SIGN_FLIP_MAX:
+        bits = (np.arange(2 ** len(d))[:, None] >> np.arange(len(d))) & 1
+        sums = np.abs(((2 * bits - 1) * d).sum(axis=1))
+        return float((sums >= observed).mean()), "sign_flip_exact"
+    rng = np.random.default_rng(seed)
+    hits, done = 0, 0
+    step = max(1, _BLOCK // len(d))
+    while done < n_perm:
+        size = min(step, n_perm - done)
+        signs = rng.integers(0, 2, size=(size, len(d))) * 2 - 1
+        hits += int((np.abs((signs * d).sum(axis=1)) >= observed).sum())
+        done += size
+    return min(1.0, (hits + 1) / (n_perm + 1)), "sign_flip_monte_carlo"
 
 
 def _select(trials: pd.DataFrame, where: dict[str, Any]) -> pd.DataFrame:
@@ -188,21 +232,31 @@ def pass_rate(trials: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 
 def bootstrap_ci(trials: pd.DataFrame, by: list[str], *, cluster: str = TASK, n_boot: int = 10_000,
                  alpha: float = 0.05, seed: int = 0) -> pd.DataFrame:
-    """Percentile interval for each group's ``task_macro`` from the two-stage cluster bootstrap.
+    """Interval for each group's ``task_macro``: a cluster bootstrap over tasks, or Wilson's interval.
 
-    Each of the ``n_boot`` resamples draws tasks (``cluster`` values) with replacement and redraws the trials
-    of every drawn task with replacement. Columns after ``by``: ``estimate`` (the observed ``task_macro``),
-    ``lo`` and ``hi`` (the alpha/2 and 1 - alpha/2 quantiles of the resampled values, so 95% by default),
-    ``n_tasks`` and ``n_trials``. The same ``seed`` gives the same numbers.
+    Each of the ``n_boot`` resamples draws tasks (``cluster`` values) with replacement and averages their
+    observed pass rates; ``lo`` and ``hi`` are its alpha/2 and 1 - alpha/2 quantiles (95% by default), stretched
+    around the estimate by sqrt(T / (T - 1)) for T tasks (the finite-sample correction). When
+    every task has one scored trial, or every task has the same pass rate (nothing to resample), the interval is
+    Wilson's for the task-level proportion instead. Columns after ``by``: ``estimate`` (the
+    observed ``task_macro``), ``lo``, ``hi``, ``n_tasks``, ``n_trials`` and ``interval`` ("bootstrap" or
+    "wilson"). The same ``seed`` gives the same numbers.
     """
     if not 0 < alpha < 1:
         raise ValueError("alpha must lie strictly between 0 and 1")
 
     def summarise(n: np.ndarray, k: np.ndarray) -> tuple:
-        lo, hi = np.quantile(_resample([(n, k)], n_boot, seed)[0], [alpha / 2, 1 - alpha / 2])
-        return _macro(n, k), lo, hi, len(n), int(n.sum())
+        estimate = _macro(n, k)
+        if n_boot < 1:
+            raise ValueError("n_boot must be at least 1")
+        if not (n == 1).all() and np.ptp(k / n) > _TIE:
+            lo, hi = np.quantile(_resample([(n, k)], n_boot, seed)[0], [alpha / 2, 1 - alpha / 2])
+            lo, hi = _widen(estimate, float(lo), float(hi), len(n), (0.0, 1.0))
+            return estimate, lo, hi, len(n), int(n.sum()), "bootstrap"
+        lo, hi = wilson(estimate * len(n), len(n), alpha)
+        return estimate, lo, hi, len(n), int(n.sum()), "wilson"
 
-    columns = ["estimate", "lo", "hi", "n_tasks", "n_trials"]
+    columns = ["estimate", "lo", "hi", "n_tasks", "n_trials", "interval"]
     return _per_group(trials, by, cluster, columns, summarise)
 
 
@@ -211,31 +265,33 @@ def bootstrap_ci(trials: pd.DataFrame, by: list[str], *, cluster: str = TASK, n_
 
 def paired_bootstrap(trials: pd.DataFrame, a: dict[str, Any], b: dict[str, Any], *, cluster: str = TASK,
                      n_boot: int = 10_000, seed: int = 0) -> PairedResult:
-    """Difference in ``task_macro`` between two arms on the tasks both ran, with a paired bootstrap.
+    """Difference in ``task_macro`` between two arms on the tasks both ran: a paired interval and test.
 
     ``a`` and ``b`` select the arms (column -> value). Only tasks with scored trials in both arms count.
-    Each resample draws those tasks with replacement, once for both arms, and redraws every drawn task's
-    trials with replacement within each arm (repeats are independent runs, so seed 1 of one arm is not
-    matched to seed 1 of the other).
-
-    Returns ``diff`` = a minus b, the 95% percentile interval ``lo``..``hi`` of the resampled differences
-    and a two-sided ``p_value``: twice the smaller of the shares of resampled differences that are <= 0 and
-    >= 0, with one added to the count and to ``n_boot`` so that it is never zero, capped at 1. ``detail``
-    holds both arms' rates and trial counts, the settings, and how many tasks only one arm has.
+    The interval ``lo``..``hi`` (95%) comes from resampling those tasks with replacement, once for both arms,
+    and differencing the arms' mean observed rates (stretched by sqrt(T / (T - 1)), as in ``bootstrap_ci``). The two-sided ``p_value`` comes from the sign-flip test on
+    the per-task differences of observed rates (``detail["p_method"]``): exact up to ``EXACT_SIGN_FLIP_MAX``
+    tasks that differ, else ``n_boot`` random sign patterns. With one trial per task it equals the exact
+    McNemar test on the discordant tasks. ``detail`` also holds both arms' rates and trial counts, the
+    settings, and how many tasks only one arm has.
     Raises ValueError when an arm has no scored trial or the arms share no task.
     """
     arm_a, arm_b, alone = _paired(trials, a, b, cluster)
+    if n_boot < 1:
+        raise ValueError("n_boot must be at least 1")
     resampled = _resample([arm_a, arm_b], n_boot, seed)
     diffs = resampled[0] - resampled[1]
-    lo, hi = np.quantile(diffs, [PAIRED_ALPHA / 2, 1 - PAIRED_ALPHA / 2])
-    tail = min(int((diffs <= _TIE).sum()), int((diffs >= -_TIE).sum()))
     rate_a, rate_b = _macro(*arm_a), _macro(*arm_b)
+    lo, hi = np.quantile(diffs, [PAIRED_ALPHA / 2, 1 - PAIRED_ALPHA / 2])
+    lo, hi = _widen(rate_a - rate_b, float(lo), float(hi), len(arm_a[0]), (-1.0, 1.0))
+    per_task = arm_a[1] / arm_a[0] - arm_b[1] / arm_b[0]
+    p_value, p_method = _sign_flip_p(per_task, n_boot, seed)
     return PairedResult(
-        diff=rate_a - rate_b, lo=float(lo), hi=float(hi), p_value=min(1.0, 2 * (tail + 1) / (n_boot + 1)),
+        diff=rate_a - rate_b, lo=float(lo), hi=float(hi), p_value=p_value,
         n_tasks=len(arm_a[0]), method="paired_bootstrap",
         detail={"rate_a": rate_a, "rate_b": rate_b, "n_trials_a": int(arm_a[0].sum()),
                 "n_trials_b": int(arm_b[0].sum()), **alone, "alpha": PAIRED_ALPHA, "n_boot": n_boot,
-                "seed": seed},
+                "seed": seed, "p_method": p_method, "tasks_differing": int((abs(per_task) > _TIE).sum())},
     )
 
 

@@ -357,3 +357,62 @@ def test_cli_table_and_report(tmp_path, monkeypatch, capsys):
     assert main(["refcheck", str(bib), "-o", str(tmp_path / "again.json")]) == 1
     assert json.loads((tmp_path / "again.json").read_text())["requests"] == 0  # all from the cache
     assert main(["refcheck", str(tmp_path / "missing.bib")]) == 2
+
+
+DOCS = r"""@misc{vendor2026refusals,
+  author = {{Example Vendor}},
+  title = {Refusals and Fallback: How Refusals Are Billed},
+  year = {2026},
+  url = {https://docs.example.com/refusals}
+}"""
+DOCS_PAGE = ("<html><head><title>Refusals and fallback - Example Docs</title><script>var x = 1;</script></head>"
+             "<body><h1>Refusals and fallback</h1><h2>How refusals are billed</h2></body></html>")
+
+
+def test_web_source_resolves_a_page_that_carries_the_cited_title(tmp_path):
+    web = Web({("docs.example.com", "/refusals"): answer(body=DOCS_PAGE, content_type="text/html; charset=utf-8")})
+    client, _ = client_for(web, tmp_path)
+    result = check_entry(entry(DOCS), [client.bind("web")])
+    assert result.status == "resolved" and result.source == "web" and result.url == "https://docs.example.com/refusals"
+    assert "docs.example.com" not in client.skipped  # an HTML page is not a bot check for this source
+
+
+def test_web_source_reports_a_page_without_the_title_or_a_missing_page(tmp_path):
+    other = "<html><head><title>Pricing</title></head><body>Nothing about it</body></html>"
+    web = Web({("docs.example.com", "/refusals"): answer(body=other, content_type="text/html")})
+    client, _ = client_for(web, tmp_path)
+    assert check_entry(entry(DOCS), [client.bind("web")]).status == "not_found"
+    gone, _ = client_for(Web({}), tmp_path / "gone")
+    assert check_entry(entry(DOCS), [gone.bind("web")]).status == "not_found"
+
+
+def test_web_source_leaves_entries_with_identifiers_to_the_databases(tmp_path):
+    client, _ = client_for(Web({}), tmp_path)
+    assert refcheck.web(entry(BERT + "\n").model_copy(update={"fields": {**entry(BERT).fields, "url": "https://x.org"}}),
+                        client) == []
+    assert client.requests == 0
+
+
+PYPI_BIB = r"""@misc{receipts2026,
+  author = {{someone}},
+  title = {inspect-receipts: Emit verifiable receipts from evals},
+  year = {2026},
+  url = {https://pypi.org/project/inspect-receipts/}
+}"""
+ONE_WORD = r"""@misc{litellm2026,
+  author = {{BerriAI}},
+  title = {{LiteLLM}},
+  year = {2026},
+  url = {https://github.com/BerriAI/litellm}
+}"""
+
+
+def test_web_source_uses_pypis_json_api_and_accepts_a_distinctive_one_word_name(tmp_path):
+    info = {"info": {"name": "inspect-receipts", "summary": "Emit verifiable receipts from evals"}}
+    web = Web({("pypi.org", "/pypi/inspect-receipts/json"): answer(body=json.dumps(info)),
+               ("github.com", "/BerriAI/litellm"): answer(body="<title>BerriAI/litellm</title><h1>LiteLLM</h1>",
+                                                          content_type="text/html")})
+    client, _ = client_for(web, tmp_path)
+    assert check_entry(entry(PYPI_BIB), [client.bind("web")]).status == "resolved"
+    assert check_entry(entry(ONE_WORD), [client.bind("web")]).status == "resolved"
+    assert [r.url.path for r in web.requests] == ["/pypi/inspect-receipts/json", "/BerriAI/litellm"]

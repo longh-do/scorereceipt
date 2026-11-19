@@ -24,7 +24,8 @@ Two kinds of task problems are itemised, because they lower every agent's score 
 * **reference-solution failures**: when oracle trials (``agent == "oracle"``) for the same tasks and sandbox are
   passed in, the tasks whose reference solution failed there are listed.
 
-The interval is a 95% bootstrap over tasks (and seeds within a task) from ``scorereceipt.stats``. The receipt id is a
+The 95% interval comes from ``scorereceipt.stats.bootstrap_ci``: a bootstrap over tasks, or Wilson's interval
+with one trial per task. The receipt id is a
 SHA-256 over the canonical JSON of the trial rows it was built from, so anyone holding the same trial table can
 check that a published receipt matches it. It is a fingerprint, not a signature: it proves which rows, not who.
 """
@@ -181,7 +182,7 @@ def build_receipt(trials: pd.DataFrame, *, where: Mapping[str, Any] | None = Non
     if len(scored):
         ci = stats.bootstrap_ci(scored.assign(_arm=1), ["_arm"], n_boot=n_boot, seed=seed).iloc[0]
         score = {"valid_only": float(scored["success"].mean()), "task_macro": float(ci["estimate"]),
-                 "ci95": [float(ci["lo"]), float(ci["hi"])],
+                 "ci95": [float(ci["lo"]), float(ci["hi"])], "interval": str(ci["interval"]),
                  "all_attempts": float(df["success"].sum() / len(df)),
                  "tasks_with_scored_trials": int(scored["task_id"].nunique())}
         if counts["seeds"] > 1:
@@ -250,8 +251,9 @@ def render_markdown(r: Receipt) -> str:
               f"agent {_fmt(r.arm.get('agent'))}, effort {_fmt(r.arm.get('effort'))}, sampling {_fmt(r.arm.get('sampling'))}"),
              ""]
     if s:
+        method = "Wilson" if s.get("interval") == "wilson" else "task bootstrap"
         lines += [(f"**Score: {s['valid_only']:.1%}** of scored trials (95% interval {s['ci95'][0]:.1%}–{s['ci95'][1]:.1%}, "
-                  f"task bootstrap); {s['all_attempts']:.1%} counting every trial without a reward as 0, as Harbor's job mean does.")]
+                  f"{method}); {s['all_attempts']:.1%} counting every trial without a reward as 0, as Harbor's job mean does.")]
         if "without_broken_tasks" in s:
             w = s["without_broken_tasks"]
             lines += [(f"Without the {len(w['tasks_left_out'])} task(s) whose verifier is known to be broken: "

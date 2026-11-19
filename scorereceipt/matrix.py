@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from scorereceipt.endpoints import EndpointRegistry, registry_dir
 
@@ -161,6 +161,15 @@ class Matrix(BaseModel):
     retry: dict[str, Any] = Field(default_factory=lambda: dict(DEFAULT_RETRY))
     cap_usd: float | None = None
     source: str | None = Field(default=None, description="file the matrix was loaded from")
+
+    @field_validator("retry")
+    @classmethod
+    def _keep_safe_retry(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """Settings given in a matrix are merged over the defaults, and errors a retry cannot fix (``NO_RETRY``)
+        stay excluded: a matrix that only raises ``max_retries`` must not start retrying a refused account."""
+        merged = {**DEFAULT_RETRY, **(value or {})}
+        merged["exclude_exceptions"] = sorted(set(merged.get("exclude_exceptions") or []) | set(NO_RETRY))
+        return merged
 
     def seeds_for(self, endpoint_id: str) -> list[int]:
         if isinstance(self.seeds, dict):

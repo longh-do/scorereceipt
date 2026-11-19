@@ -1,0 +1,19 @@
+{"status": "ok", "message-type": "work", "message-version": "1.0.0", "message": {
+  "DOI": "10.18653/v1/n19-1423",
+  "type": "proceedings-article",
+  "publisher": "Association for Computational Linguistics",
+  "title": ["BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"],
+  "author": [
+    {"given": "Jacob", "family": "Devlin", "sequence": "first", "affiliation": []},
+    {"given": "Ming-Wei", "family": "Chang", "sequence": "additional", "affiliation": []},
+    {"given": "Kenton", "family": "Lee", "sequence": "additional", "affiliation": []},
+    {"given": "Kristina", "family": "Toutanova", "sequence": "additional", "affiliation": []}
+  ],
+  "issued": {"date-parts": [[2019]]},
+  "published-print": {"date-parts": [[2019]]},
+  "published-online": null,
+  "published": {"date-parts": [[2019]]},
+  "container-title": ["Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)"],
+  "event": {"name": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)", "location": "Minneapolis, Minnesota"},
+  "URL": "https://doi.org/10.18653/v1/n19-1423"
+}}

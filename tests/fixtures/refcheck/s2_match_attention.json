@@ -1,0 +1,6 @@
+{"data": [{"paperId": "204e3073870fae3d05bcbc2f6a8e263d9b72e776", "title": "Attention is All you Need", "year": 2017,
+  "venue": "Neural Information Processing Systems",
+  "publicationVenue": {"name": "Neural Information Processing Systems", "alternate_names": ["NeurIPS", "NIPS"]},
+  "externalIds": {"DBLP": "conf/nips/VaswaniSPUJGKP17", "ArXiv": "1706.03762"},
+  "authors": [{"authorId": "1", "name": "Ashish Vaswani"}, {"authorId": "2", "name": "Noam Shazeer"}],
+  "matchScore": 180.1}]}

@@ -10,7 +10,7 @@
     scorereceipt report TRIALS.parquet --by COL ... -o DIR         tables (CSV, LaTeX) and a figure for a paper
     scorereceipt demo                                              receipts from bundled sample results (offline)
     scorereceipt scrub SRC DST [--deny WORD ...]                   copy a results tree with secrets removed
-    scorereceipt refcheck FILE.bib                                  reference check (network sources arrive in H6)
+    scorereceipt refcheck FILE.bib [-o REPORT.json]                 check each entry against Crossref, arXiv, ...
 
 Probe modules add their own sub-commands with ``register(name, add_arguments, handler)``. Nothing here prints a
 key or header value.
@@ -200,8 +200,8 @@ def _refcheck(a: argparse.Namespace) -> int:
                   "results": [r.model_dump(mode="json") for r in results]}
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     summary = ", ".join(f"{n} {status}" for status, n in counts.most_common())
-    print(f"{len(results)} entries: {summary or 'none'}. {report['requests']} requests sent, "
-          f"{report['cache_hits']} answers from the cache. Report: {out}")
+    print(f"{len(results)} entries: {summary or 'none'}. Requests sent: {report['requests']}; "
+          f"answers from the cache: {report['cache_hits']}. Report: {out}")
     return 1 if any(r.status in ("mismatch", "not_found", "error") for r in results) else 0
 
 

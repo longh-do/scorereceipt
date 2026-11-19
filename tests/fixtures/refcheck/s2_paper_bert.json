@@ -1,0 +1,5 @@
+{"paperId": "df2b0e26d0599ce3e70df8a9da02e51594e0e992",
+ "externalIds": {"DOI": "10.18653/v1/N19-1423", "ArXiv": "1810.04805", "ACL": "N19-1423"},
+ "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", "year": 2019,
+ "venue": "North American Chapter of the Association for Computational Linguistics",
+ "authors": [{"authorId": "1", "name": "Jacob Devlin"}, {"authorId": "2", "name": "Ming-Wei Chang"}]}

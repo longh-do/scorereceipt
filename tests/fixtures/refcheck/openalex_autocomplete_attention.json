@@ -1,0 +1,12 @@
+{"meta": {"count": 3, "page": 1, "per_page": 10, "cost_usd": 0.0},
+ "results": [
+  {"id": "https://openalex.org/W2626778328", "short_id": "works/W2626778328", "display_name": "Attention Is All You Need",
+   "hint": "Ashish Vaswani, Noam Shazeer, Niki Parmar, et al.", "cited_by_count": 151608, "entity_type": "work",
+   "external_id": "https://doi.org/10.48550/arxiv.1706.03762", "filter_key": "id"},
+  {"id": "https://openalex.org/W4415754031", "short_id": "works/W4415754031", "display_name": "Attention Is All You Need",
+   "hint": "J. M. Bishop, Gabriel Seiberth", "cited_by_count": 26, "entity_type": "work",
+   "external_id": "https://doi.org/10.5555/reprint.0003", "filter_key": "id"},
+  {"id": "https://openalex.org/W6906434615", "short_id": "works/W6906434615", "display_name": "Attention Is All You Need",
+   "hint": "Krönke, Christoph", "cited_by_count": 2, "entity_type": "work",
+   "external_id": "https://doi.org/10.5555/reprint.0004", "filter_key": "id"}
+ ]}

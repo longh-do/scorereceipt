@@ -1,0 +1,11 @@
+{"status": "ok", "message-type": "work-list", "message-version": "1.0.0", "message": {
+  "total-results": 2,
+  "items": [
+    {"DOI": "10.5555/reprint.0001", "type": "book-chapter", "title": ["Attention Is All You Need"],
+     "author": [{"given": "Ashish", "family": "Vaswani", "sequence": "first"}, {"given": "Noam", "family": "Shazeer", "sequence": "additional"}],
+     "issued": {"date-parts": [[2025, 11, 13]]}, "URL": "https://doi.org/10.5555/reprint.0001"},
+    {"DOI": "10.5555/reprint.0002", "type": "posted-content", "title": ["Attention Is All You Need"],
+     "author": [{"given": "Ashish", "family": "Vaswani", "sequence": "first"}, {"given": "Noam", "family": "Shazeer", "sequence": "additional"}],
+     "issued": {"date-parts": [[2025, 8, 23]]}, "URL": "https://doi.org/10.5555/reprint.0002"}
+  ]
+}}

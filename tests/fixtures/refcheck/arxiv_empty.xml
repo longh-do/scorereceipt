@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/fixture</id>
+  <title>arXiv Query: search_query=ti:"..."</title>
+  <opensearch:totalResults>0</opensearch:totalResults>
+</feed>

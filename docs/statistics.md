@@ -41,7 +41,7 @@ The released version therefore:
 | Check | Result |
 |---|---|
 | Coverage of the 95% interval, U-shaped and moderate distributions, 20-89 tasks, 1-3 seeds | 94.0-96.1% |
-| Coverage at a low pass rate (Beta(0.3, 0.9)), 20 tasks | 92.6-94.0% (40-89 tasks: 93.0-96.0%) |
+| Coverage at a low pass rate (Beta(0.3, 0.9)), 20 tasks | 92.6-94.0% (40-89 tasks: 93.9-96.0%) |
 | Interval width / oracle width | 0.90-0.99 |
 | False positives of the paired test at alpha = 0.05 | 0.5-4.5% in every setting |
 | Power, +10 points, 89 tasks, 3 seeds | 91.6% (U-shaped), 68.8% (moderate); paired t-test: 93.0%, 72.4% |

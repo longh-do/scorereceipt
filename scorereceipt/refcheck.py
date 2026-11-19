@@ -13,7 +13,12 @@ Status per entry:
   those were not confirmed;
 - ``mismatch``: the work was found but ``differs`` lists fields that disagree (title, year, authors, venue, doi);
   ``note`` says how;
+- ``reachable``: no record matches, but the entry's URL loads; the page does not carry the cited title, so a person
+  should check that it is the cited page (``note`` gives the page's own title);
 - ``not_found``: no source has a matching record; ``error``: no source could be asked.
+
+Entries that are not references (``@comment``, ``@string``, ``@preamble`` and IEEEtran's ``@IEEEtranBSTCTL``
+control entry) are skipped.
 
 The cited version decides. A record reached through the entry's DOI, arXiv id or anthology id outranks one found
 by title, and a venue version by the same first author outranks a preprint, so the arXiv record's one-year slack
@@ -28,14 +33,18 @@ at the first that verifies the entry. Default order (``DEFAULT_SOURCES``):
 - ``openalex``: free calls only, no key: the work of the DOI (or arXiv DOI), else title autocomplete and the
   records of its closest hits. Keyless *search* is billed to a $0.10/day budget shared by everyone on the network
   and is often throttled, so it is not used;
+- ``datacite``: the DataCite record of the DOI or arXiv DOI (arXiv, Zenodo and other DOIs Crossref does not hold),
+  keyless; it confirms new arXiv papers that OpenAlex has not indexed yet, also while arXiv's API is throttling;
 - ``dblp``: the search API. Since November 2026 it answers with a bot check (HTTP 202, Anubis); the client then
   skips dblp for the rest of the run and never tries to pass the check;
 - ``acl``: the ACL Anthology's BibTeX for an anthology id (from a URL or a 10.18653 DOI), else dblp and crossref;
 - ``arxiv``: the export API, by arXiv id, else a title phrase search;
 - ``s2``: Semantic Scholar's graph API, by DOI, arXiv id or ACL id, else the best title match. The key is read
   from ``SEMANTIC_SCHOLAR_API_KEY`` or ``S2_API_KEY``;
-- ``web``: for an entry with only a ``url`` (documentation, a repository, a web page): the page must load and
-  contain the cited title; such an entry can be ``resolved``, not ``verified``.
+- ``web``: for an entry with a URL and no DOI, arXiv or ACL id (documentation, a repository, a web page): the page
+  must load and contain the cited title; such an entry can be ``resolved``, not ``verified``, and a page that loads
+  without the title makes it ``reachable``. The URL is the ``url`` field, else the first ``\\url{...}``,
+  ``\\href{...}`` or bare link in ``howpublished`` or ``note``.
 
 Politeness (``RefClient``): one HTTP client, one request at a time, User-Agent ``scorereceipt-refcheck/0.1`` with
 no contact address (so no Crossref "polite pool"). At least 10 s between Semantic Scholar requests (0.1
@@ -112,12 +121,13 @@ class Candidate(BaseModel):
     acl_id: str | None = None
     alt_titles: list[str] = Field(default_factory=list)  # e.g. Crossref's title without its subtitle
     alt_years: list[str] = Field(default_factory=list)  # e.g. Crossref's print and online years
+    page: bool = False  # a web page that loaded (the web source), not a bibliographic record
 
 
 class RefResult(BaseModel):
     key: str
     title: str | None
-    status: Literal["verified", "resolved", "mismatch", "not_found", "error"]
+    status: Literal["verified", "resolved", "mismatch", "reachable", "not_found", "error"]
     source: str | None = None  # the source of the best record
     matched_title: str | None = None
     similarity: float | None = None  # of the titles, 0 to 1
@@ -170,11 +180,14 @@ def _value_end(text: str, i: int) -> tuple[str, int]:
     return "".join(parts), i
 
 
+NOT_REFERENCES = ("comment", "preamble", "string", "ieeetranbstctl")  # entry types that cite nothing
+
+
 def parse_bibtex(text: str) -> list[BibEntry]:
     entries: list[BibEntry] = []
     for m in re.finditer(r"@([A-Za-z]+)\s*([{(])", text):
         kind = m.group(1).lower()
-        if kind in ("comment", "preamble", "string"):
+        if kind in NOT_REFERENCES:
             continue
         i = m.end()
         km = re.match(r"\s*([^,\s]+)\s*,", text[i:])
@@ -259,6 +272,24 @@ def acl_id_of(entry: BibEntry) -> str | None:
     """The ACL Anthology id an entry names through an anthology URL or a 10.18653/v1 DOI ('N19-1423')."""
     m = _ACL_ID.search(" ".join(entry.fields.get(k, "") for k in ("url", "doi", "howpublished", "note")))
     return _norm_acl_id(m.group(1)) if m else None
+
+
+_LINK_COMMAND = re.compile(r"\\(?:url|href)\s*\{\s*([^}\s]+)\s*\}")
+_BARE_LINK = re.compile(r"https?://[^\s{}\\]+")
+
+
+def url_of(entry: BibEntry) -> str | None:
+    """The web address an entry cites: its ``url`` field, else the first ``\\url{...}``, ``\\href{...}`` or bare
+    link in ``howpublished`` or ``note``; LaTeX escapes such as ``\\_`` undone."""
+    for name in ("url", "howpublished", "note"):
+        value = re.sub(r"\\([_%#&~$])", r"\1", entry.fields.get(name, ""))
+        m = _LINK_COMMAND.search(value)
+        if m and m.group(1).startswith(("http://", "https://")):
+            return m.group(1)
+        m = _BARE_LINK.search(value)
+        if m:
+            return m.group(0) if name == "url" else m.group(0).rstrip(".,;")
+    return None
 
 
 def _record_acl_id(cand: Candidate) -> str | None:
@@ -793,6 +824,39 @@ def openalex(entry: BibEntry, client: RefClient | None = None) -> list[Candidate
     return out
 
 
+def _datacite_candidate(attrs: dict) -> Candidate:
+    doi = clean_doi(attrs.get("doi"))
+    titles = [_clean_title(t.get("title")) for t in attrs.get("titles") or [] if t.get("title")]
+    authors = []
+    for c in attrs.get("creators") or []:
+        name = " ".join(filter(None, (c.get("givenName"), c.get("familyName"))))
+        if not name:  # an organisation, or a person given only as "Family, Given"
+            family, _, given = (c.get("name") or "").partition(", ")
+            name = f"{given} {family}".strip()
+        authors.append(name)
+    publisher = attrs.get("publisher")
+    arxiv_doi = re.match(r"10\.48550/arxiv\.(.+)$", doi or "", re.IGNORECASE)
+    year = attrs.get("publicationYear")
+    return Candidate(source="datacite", title=titles[0] if titles else "", alt_titles=titles[1:],
+                     year=str(year) if year else None, authors=[a for a in authors if a],
+                     venue=publisher.get("name") if isinstance(publisher, dict) else publisher, doi=doi,
+                     arxiv_id=arxiv_doi.group(1) if arxiv_doi else None, url=attrs.get("url"))
+
+
+def datacite(entry: BibEntry, client: RefClient | None = None) -> list[Candidate]:
+    """DataCite's REST API, keyless: the record of the entry's DOI, or of its arXiv DOI (DataCite registers arXiv's
+    DOIs, so this confirms an arXiv id without arXiv's own API). Entries without either cost no request."""
+    client = _need_client(client)
+    aid = arxiv_id_of(entry)
+    doi = entry.doi or (f"10.48550/arXiv.{aid}" if aid else None)
+    if not doi:
+        return []
+    page = client.get(f"https://api.datacite.org/dois/{quote(doi, safe='/')}")
+    if page.status != 200:
+        return []
+    return [_datacite_candidate((page.json().get("data") or {}).get("attributes") or {})]
+
+
 def _s2_candidate(paper: dict) -> Candidate:
     ids = paper.get("externalIds") or {}
     venue = paper.get("venue") or (paper.get("publicationVenue") or {}).get("name")
@@ -834,14 +898,15 @@ def _page_text(markup: str) -> str:
 
 
 def web(entry: BibEntry, client: RefClient | None = None) -> list[Candidate]:
-    """A cited web page (an entry with a ``url`` and no DOI, arXiv or ACL id): does it load, and does it carry the title?
+    """A cited web page (an entry with a URL, see ``url_of``, and no DOI, arXiv or ACL id): does it load, and does
+    it carry the title?
 
     The record's title is the cited one when the page's text contains the cited title, or its main part before a
     colon (case, accents and punctuation aside); otherwise it is the page's own ``<title>``, which then fails to
-    match. Pages give no year or authors, so a match is ``resolved`` at best.
+    match and makes the entry ``reachable``. Pages give no year or authors, so a match is ``resolved`` at best.
     """
-    url = (entry.fields.get("url") or "").strip()
-    if not url.startswith(("http://", "https://")) or entry.doi or arxiv_id_of(entry) or acl_id_of(entry):
+    url = url_of(entry)
+    if not url or entry.doi or arxiv_id_of(entry) or acl_id_of(entry):
         return []
     client = _need_client(client)
     pypi = _PYPI_PROJECT.match(url)
@@ -863,13 +928,14 @@ def web(entry: BibEntry, client: RefClient | None = None) -> list[Candidate]:
     parts = [normalise_title(cited), normalise_title(cited.split(":", 1)[0])]
     # A one-word name counts only when it is distinctive (six letters or more, e.g. a package name).
     if any(p and (len(p.split()) >= 2 or len(p) >= 6) and f" {p} " in f" {text} " for p in parts):
-        return [Candidate(source="web", title=cited, url=url)]
-    return [Candidate(source="web", title=page_title, url=url)]
+        return [Candidate(source="web", title=_clean_title(re.sub(r"[{}]", "", cited)), url=url, page=True)]
+    return [Candidate(source="web", title=page_title, url=url, page=True)]
 
 
 SOURCES: dict[str, Callable[..., list[Candidate]]] = {
-    "crossref": crossref, "openalex": openalex, "dblp": dblp, "acl": acl, "arxiv": arxiv, "s2": s2, "web": web}
-DEFAULT_SOURCES = ("crossref", "openalex", "dblp", "acl", "arxiv", "s2", "web")
+    "crossref": crossref, "openalex": openalex, "datacite": datacite, "dblp": dblp, "acl": acl, "arxiv": arxiv,
+    "s2": s2, "web": web}
+DEFAULT_SOURCES = ("crossref", "openalex", "datacite", "dblp", "acl", "arxiv", "s2", "web")
 # The five sources of the pre-H6 interface, under the name it gave them (arxiv was added later: see SOURCES).
 BUILTIN_SOURCES: dict[str, Callable[..., list[Candidate]]] = {
     name: SOURCES[name] for name in ("crossref", "openalex", "dblp", "acl", "s2")}
@@ -970,16 +1036,24 @@ def _compare(entry: BibEntry, cand: Candidate, threshold: float) -> _Match | Non
 
 
 def _verdict(entry: BibEntry, matches: list[_Match], wrong_ids: list[_Match], tried: list[str],
-             errors: list[str], closest: tuple[float, Candidate] | None) -> RefResult:
+             errors: list[str], closest: tuple[float, Candidate] | None,
+             page: Candidate | None = None) -> RefResult:
     best = max(matches, key=_Match.rank, default=None)
     if best is None and wrong_ids:
         best = max(wrong_ids, key=lambda m: m.similarity or 0.0)
+    if best is None and page is not None:
+        note = (f"the cited URL loads, but the page does not carry the cited title (page title «{page.title}»); "
+                "check by hand that it is the cited page")
+        return RefResult(key=entry.key, title=entry.title, status="reachable", source=page.source,
+                         matched_title=page.title, url=page.url, note=note, candidate=page, tried=tried)
     if best is None:
         notes = [f"not found by {', '.join(tried)}" if tried else "no source could be asked"]
         if errors:
             notes.append("unavailable: " + "; ".join(errors))
         if closest and closest[0] >= 0.5:
             notes.append(f"closest title: «{closest[1].title}» ({closest[1].source}, {closest[0]:.2f})")
+        if not (entry.doi or arxiv_id_of(entry) or acl_id_of(entry) or url_of(entry)):
+            notes.append("the entry gives no DOI, arXiv id or URL, so only title searches were possible")
         status = "error" if errors and not tried else "not_found"
         return RefResult(key=entry.key, title=entry.title, status=status, note="; ".join(notes), tried=tried)
     differs, details = list(best.differs), list(best.details)
@@ -1001,14 +1075,15 @@ def _verdict(entry: BibEntry, matches: list[_Match], wrong_ids: list[_Match], tr
 
 def check_entry(entry: BibEntry, sources: Sequence[Source], threshold: float = MATCH_THRESHOLD) -> RefResult:
     """Ask the sources in order until one verifies the entry; return the best record found."""
-    if not (entry.title or entry.doi or arxiv_id_of(entry) or acl_id_of(entry)):
+    if not (entry.title or entry.doi or arxiv_id_of(entry) or acl_id_of(entry) or url_of(entry)):
         return RefResult(key=entry.key, title=None, status="not_found",
-                         note="nothing to look up: no title, DOI, arXiv id or ACL Anthology id")
+                         note="nothing to look up: no title, DOI, arXiv id, ACL Anthology id or URL")
     matches: list[_Match] = []
     wrong_ids: list[_Match] = []
     tried: list[str] = []
     errors: list[str] = []
     closest: tuple[float, Candidate] | None = None
+    page: Candidate | None = None  # the cited web page, when it loaded without the cited title
     for source in sources:
         name = getattr(source, "__name__", "source")
         try:
@@ -1021,7 +1096,9 @@ def check_entry(entry: BibEntry, sources: Sequence[Source], threshold: float = M
         tried.append(name)
         for c in cands:
             m = _compare(entry, c, threshold)
-            if m is None:
+            if m is None and c.page:
+                page = page or c
+            elif m is None:
                 sim = title_similarity(entry.title or "", c.title)
                 if closest is None or sim > closest[0]:
                     closest = (sim, c)
@@ -1029,10 +1106,10 @@ def check_entry(entry: BibEntry, sources: Sequence[Source], threshold: float = M
                 wrong_ids.append(m)
             else:
                 matches.append(m)
-        result = _verdict(entry, matches, wrong_ids, tried, errors, closest)
+        result = _verdict(entry, matches, wrong_ids, tried, errors, closest, page)
         if result.status == "verified":
             return result
-    return _verdict(entry, matches, wrong_ids, tried, errors, closest)
+    return _verdict(entry, matches, wrong_ids, tried, errors, closest, page)
 
 
 def check_bibtex(path: Path | str, *, sources: Sequence[str | Source] = DEFAULT_SOURCES,

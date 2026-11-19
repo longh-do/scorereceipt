@@ -172,7 +172,9 @@ def _scrub(a: argparse.Namespace) -> int:
 def _refcheck(a: argparse.Namespace) -> int:
     """One row per entry as it is checked, then a JSON report next to the .bib (or at -o).
 
-    Exit status 1 when an entry is a mismatch, not found or an error, so scripts can stop on it.
+    Exit status 1 when an entry is a mismatch, not found or an error, so scripts can stop on it. A ``reachable``
+    entry (its URL loads, but the page does not carry the cited title) is listed with the page's own title for a
+    person to check, and does not fail the run.
     """
     import json
     from collections import Counter

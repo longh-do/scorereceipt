@@ -24,6 +24,7 @@ from scorereceipt.refcheck import (
     check_entry,
     clean_doi,
     parse_bibtex,
+    url_of,
 )
 
 FIX = Path(__file__).parent / "fixtures" / "refcheck"
@@ -129,6 +130,11 @@ def test_identifiers():
     assert acl_id_of(e(url="https://aclanthology.org/2023.acl-long.1/")) == "2023.acl-long.1"
     assert acl_id_of(e(doi="10.18653/v1/n19-1423")) == "N19-1423"
     assert acl_id_of(e(url="https://www.aclweb.org/anthology/P18-1001.pdf")) == "P18-1001"
+    assert url_of(e(url="https://docs.example.com/a_b")) == "https://docs.example.com/a_b"
+    assert url_of(e(howpublished=r"\url{https://github.com/Halluminate/WebBench}")) == "https://github.com/Halluminate/WebBench"
+    assert url_of(e(note=r"Read at \href{https://x.org/a\_b}{the docs}.")) == "https://x.org/a_b"
+    assert url_of(e(note="Tool list at https://github.com/github/github-mcp-server.")) == "https://github.com/github/github-mcp-server"
+    assert url_of(e(howpublished="PR Newswire press release, 24 September 2026")) is None
 
 
 # ---- one hit per source
@@ -257,6 +263,7 @@ def test_not_found(tmp_path):
     r = check_entry(entry(FAKE), [client.bind(n) for n in refcheck.DEFAULT_SOURCES])
     assert r.status == "not_found" and r.candidate is None
     assert r.tried == list(refcheck.DEFAULT_SOURCES) and r.note.startswith("not found by crossref, openalex")
+    assert r.note.endswith("the entry gives no DOI, arXiv id or URL, so only title searches were possible")
     assert len(web.requests) == 5  # acl, without an anthology id, reuses dblp's and crossref's answers
 
 
@@ -377,13 +384,25 @@ def test_web_source_resolves_a_page_that_carries_the_cited_title(tmp_path):
     assert "docs.example.com" not in client.skipped  # an HTML page is not a bot check for this source
 
 
-def test_web_source_reports_a_page_without_the_title_or_a_missing_page(tmp_path):
+def test_a_page_without_the_cited_title_is_reachable_and_a_missing_page_is_not_found(tmp_path):
     other = "<html><head><title>Pricing</title></head><body>Nothing about it</body></html>"
     web = Web({("docs.example.com", "/refusals"): answer(body=other, content_type="text/html")})
     client, _ = client_for(web, tmp_path)
-    assert check_entry(entry(DOCS), [client.bind("web")]).status == "not_found"
+    r = check_entry(entry(DOCS), [client.bind("web")])
+    assert (r.status, r.source, r.matched_title, r.url) == ("reachable", "web", "Pricing", "https://docs.example.com/refusals")
+    assert "page title «Pricing»" in r.note and r.candidate.page
     gone, _ = client_for(Web({}), tmp_path / "gone")
     assert check_entry(entry(DOCS), [gone.bind("web")]).status == "not_found"
+
+
+def test_a_database_record_outranks_a_page_that_loads_without_the_title(tmp_path):
+    def page(e):
+        return [refcheck.Candidate(source="web", title="Pricing", url="https://docs.example.com/refusals", page=True)]
+
+    def record(e):
+        return [refcheck.Candidate(source="db", title=e.title, year="2026")]
+
+    assert check_entry(entry(DOCS), [page, record]).status == "resolved"  # the record lists no authors
 
 
 def test_web_source_leaves_entries_with_identifiers_to_the_databases(tmp_path):
@@ -416,3 +435,50 @@ def test_web_source_uses_pypis_json_api_and_accepts_a_distinctive_one_word_name(
     assert check_entry(entry(PYPI_BIB), [client.bind("web")]).status == "resolved"
     assert check_entry(entry(ONE_WORD), [client.bind("web")]).status == "resolved"
     assert [r.url.path for r in web.requests] == ["/pypi/inspect-receipts/json", "/BerriAI/litellm"]
+
+
+WEBBENCH = r"""@misc{webbench,
+  title = {{WebBench}: A Real-World Benchmark for Browser Agents},
+  author = {Halluminate},
+  year = {2025},
+  howpublished = {\url{https://github.com/Halluminate/WebBench}},
+  note = {MIT licence; accessed November 2026}
+}"""
+
+
+def test_web_source_follows_a_link_given_in_howpublished(tmp_path):
+    web = Web({("github.com", "/Halluminate/WebBench"): answer(body="<title>Halluminate/WebBench</title><h1>WebBench</h1>",
+                                                               content_type="text/html")})
+    client, _ = client_for(web, tmp_path)
+    r = check_entry(entry(WEBBENCH), [client.bind("web")])
+    assert (r.status, r.url) == ("resolved", "https://github.com/Halluminate/WebBench")
+    assert r.matched_title == "WebBench: A Real-World Benchmark for Browser Agents"  # without BibTeX's braces
+
+
+NEW_ARXIV = r"""@misc{vaswani2017attention,
+  title = {Attention Is All You Need},
+  author = {Vaswani, Ashish and Shazeer, Noam},
+  year = {2017},
+  howpublished = {arXiv preprint arXiv:1706.03762},
+  url = {https://arxiv.org/abs/1706.03762}
+}"""
+
+
+def test_datacite_confirms_an_arxiv_id_while_arxivs_api_throttles(tmp_path):
+    web = Web({("export.arxiv.org", "/api/query"): answer(429, "Rate exceeded."),
+               ("api.datacite.org", "/dois/10.48550/arXiv.1706.03762"): answer(body=fixture("datacite_doi_attention.json"))})
+    client, _ = client_for(web, tmp_path)
+    r = check_entry(entry(NEW_ARXIV), [client.bind("arxiv"), client.bind("datacite")])
+    assert (r.status, r.source, r.matched_by, r.doi) == ("verified", "datacite", "arxiv id", "10.48550/arxiv.1706.03762")
+    assert r.candidate.authors[:2] == ["Ashish Vaswani", "Noam Shazeer"] and "export.arxiv.org" in client.skipped
+    assert refcheck.datacite(entry(FAKE), client) == []  # no DOI or arXiv id: no request
+    assert web.hosts().count("api.datacite.org") == 1
+
+
+def test_control_entries_are_not_references():
+    bib = r"""@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal = "yes",
+  CTLmax_names_forced_etal = "6"
+}
+""" + FAKE
+    assert [e.key for e in parse_bibtex(bib)] == ["nobody2025folding"]

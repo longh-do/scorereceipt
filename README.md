@@ -37,8 +37,10 @@ uv sync                     # Python 3.12; pins harbor[daytona,e2b,blaxel]==0.25
 - `registry/endpoints.yaml`: one entry per (model, host): route, key variable name, prices per million tokens,
   disclosed quantization, effort to send, release date, last verified call.
 - `registry/benchmarks.yaml`: dataset name, pinned digest and the task table (time limits, CPU, memory).
-- `matrices/*.yaml`: experiments. See `H0_core.yaml` and `fw_pilot.yaml`.
-- `DESIGN.md`: every module's interface, and the facts about Harbor's files the code relies on.
+- `matrices/example.yaml`: an experiment to copy (Claude Haiku 5.5 on five Terminal-Bench tasks, two seeds).
+- `docs/guide.md`: how to use it: endpoints, matrices, runs and their stops, the trial table, the two scores,
+  receipts, reports and scrubbing.
+- `examples/demo.ipynb`: the same tour as `scorereceipt demo`, in a notebook (no key, no sandbox).
 
 ## Things that went wrong once, and what the package now does about them
 
@@ -52,13 +54,7 @@ uv sync                     # Python 3.12; pins harbor[daytona,e2b,blaxel]==0.25
   bill, and it is zero for hosts LiteLLM cannot price. Registry entries on OpenAI-compatible routes carry their
   prices and limits into Harbor, so its cost field and the caps work on any host.
 
-## Old name
-
-The package was called AgentAudit while it was built. `import agentaudit.<module>` still returns the
-`scorereceipt` module, the `agentaudit` command is an alias, and `agentaudit.json` sidecars and `AGENTAUDIT_*`
-environment variables are still read.
-
 ## Status
 
 The registry, matrix, runner, collector, statistics, receipt, scrubber and probe client are built and tested
-(`pytest`, 337 tests, all offline). Network reference checking is in progress. Not yet released.
+(`pytest`, all offline). Released under the Apache-2.0 licence; see `CITATION.cff` to cite it.

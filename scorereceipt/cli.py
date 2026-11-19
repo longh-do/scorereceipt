@@ -1,4 +1,4 @@
-"""Command line: ``scorereceipt <command>`` (``agentaudit`` still works as an alias).
+"""Command line: ``scorereceipt <command>``.
 
     scorereceipt collect ROOT [-o trials.parquet] [--no-running]   Harbor job folders -> trial table
     scorereceipt status ROOT                                       per job: pass, fail, refused, infra, running, cost
@@ -161,16 +161,48 @@ def _scrub(a: argparse.Namespace) -> int:
 
 
 def _refcheck(a: argparse.Namespace) -> int:
-    from scorereceipt.refcheck import check_bibtex
+    """One row per entry as it is checked, then a JSON report next to the .bib (or at -o).
 
-    try:
-        results = check_bibtex(a.bib)
-    except NotImplementedError as e:
-        print(f"not available yet: {e}")
+    Exit status 1 when an entry is a mismatch, not found or an error, so scripts can stop on it.
+    """
+    import json
+    from collections import Counter
+    from datetime import UTC, datetime
+
+    from scorereceipt import refcheck
+
+    bib = Path(a.bib)
+    if not bib.is_file():
+        print(f"no such file: {bib}")
         return 2
-    for r in results:
-        print(f"{r.status:9s} {r.key}: {r.title}")
-    return 0
+    out = Path(a.output) if getattr(a, "output", None) else bib.with_name(f"{bib.stem}.refcheck.json")
+    sources = refcheck.DEFAULT_SOURCES
+
+    def cut(text: str, width: int) -> str:
+        return text if len(text) <= width else text[:width - 1] + "…"
+
+    def show(r: refcheck.RefResult) -> None:
+        c = r.candidate
+        found = f"{c.title} ({c.year or 'no year'}, {c.authors[0] if c.authors else 'no authors'})" if c else "-"
+        print(f"{r.status:10s} {cut(r.key, 30):30s} {r.source or '-':9s} {cut(found, 90)}")
+        if r.status != "verified" and r.note:
+            print(f"{'':10s} {r.note}")
+
+    with refcheck.RefClient() as client:
+        print(f"{bib}: sources {', '.join(sources)}; Semantic Scholar key {'set' if client.s2_key else 'not set'}; "
+              f"cache {client.cache_dir}")
+        print(f"{'status':10s} {'key':30s} {'source':9s} record found")
+        results = refcheck.check_bibtex(bib, sources=sources, client=client, on_result=show)
+        counts = Counter(r.status for r in results)
+        report = {"bib": str(bib.resolve()), "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                  "sources": list(sources), "counts": dict(counts), "requests": client.requests,
+                  "cache_hits": client.cache_hits, "skipped_hosts": client.skipped,
+                  "results": [r.model_dump(mode="json") for r in results]}
+    out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    summary = ", ".join(f"{n} {status}" for status, n in counts.most_common())
+    print(f"{len(results)} entries: {summary or 'none'}. {report['requests']} requests sent, "
+          f"{report['cache_hits']} answers from the cache. Report: {out}")
+    return 1 if any(r.status in ("mismatch", "not_found", "error") for r in results) else 0
 
 
 def _receipt(a: argparse.Namespace) -> int:
@@ -272,6 +304,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=_scrub)
     s = sub.add_parser("refcheck", help="check a BibTeX file")
     s.add_argument("bib")
+    s.add_argument("-o", "--output", help="JSON report (default: FILE.refcheck.json next to the .bib)")
     s.set_defaults(func=_refcheck)
     for name, (add_arguments, handler) in _EXTRA.items():
         s = sub.add_parser(name)
